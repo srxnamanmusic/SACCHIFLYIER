@@ -105,7 +105,7 @@
 
         <p class="price-label">Your price</p>
         <div class="price" id="productPrice" aria-live="polite">Loading price…</div>
-        <p class="price-note">Displayed price includes product cost, destination shipping and your $20 product margin.</p>
+        <p class="price-note">Displayed price includes product cost, destination shipping and your $25 product margin.</p>
 
         <div class="rule"></div>
         <label class="field-label" for="colorSelect">WATCH COLOUR</label>
@@ -189,7 +189,7 @@
   <script>
 
 "use strict";
-const PRODUCT={id:"product4",name:"NARY Mechanical Watch",image:"product4-main.jpeg",productCostUSD:13.27,profitUSD:20};
+const PRODUCT={id:"product4",name:"NARY Mechanical Watch",image:"product4-main.jpeg",productCostUSD:13.27,relabelCostUSD:0.20,profitUSD:25};
 const WATCH_VARIANTS={
  "1":{label:"Colour 1",sku:"CJZBNSJX00017-1",cost:13.27,usShipping:8.89,inventory:40001},
  "2":{label:"Colour 2",sku:"CJZBNSJX00017-2",cost:13.27,usShipping:8.89,inventory:40000},
@@ -429,7 +429,7 @@ const shippingRates = {
             "Ukraine": 5.75,
             "United Arab Emirates": 5.25,
             "United Kingdom": 5.95,
-            "United States": 8.89,
+            "United States": 8.26,
             "Uruguay": 9.76,
             "Uzbekistan": 9.76,
             "Vanuatu": 13.47,
@@ -480,11 +480,11 @@ function updatePrice(){
  shippingCountryName=resolveShippingName({name:{common:c.name},cca2:selectedCountry});
  if(!shippingCountryName||shippingRates[shippingCountryName]===null||shippingRates[shippingCountryName]===undefined){setUnavailable("CJ shipping is unavailable for this destination.");return}
  selectedCurrency=c.currency;
- const shippingUSD=selectedCountry==="US"?selectedVariant.usShipping:Number(shippingRates[shippingCountryName]);
+ const shippingUSD=Number(shippingRates[shippingCountryName]);
  const variantCost=selectedVariant.cost;
- const ratePrice=api.convertUSD(variantCost+shippingUSD+PRODUCT.profitUSD,selectedCurrency);
+ const ratePrice=api.convertUSD(variantCost+PRODUCT.relabelCostUSD+shippingUSD+PRODUCT.profitUSD,selectedCurrency);
  if(ratePrice===null){setUnavailable("Reference conversion for "+selectedCurrency+" is unavailable. Please try again later.");return}
- unitPriceUSD=Number((variantCost+shippingUSD+PRODUCT.profitUSD).toFixed(2));
+ unitPriceUSD=Number((variantCost+PRODUCT.relabelCostUSD+shippingUSD+PRODUCT.profitUSD).toFixed(2));
  unitPriceLocal=ratePrice;
  productPrice.textContent=api.formatMoney(ratePrice,selectedCurrency);
  setPriceVisible(true);
@@ -500,7 +500,7 @@ function populateCountries(){
 }
 function createProductItem(){
  if(unitPriceUSD===null||unitPriceLocal===null)return null;
- const item={id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name,sku:selectedVariant.sku,image:PRODUCT.image,quantity,country:selectedCountry,countryName:api.COUNTRIES[selectedCountry]?.name||"",currency:selectedCurrency,unitPriceUSD,unitPriceLocal:Number(unitPriceLocal.toFixed(2)),shippingCostUSD:Number(selectedCountry==="US"?selectedVariant.usShipping:shippingRates[shippingCountryName]),productCostUSD:selectedVariant.cost,profitUSD:PRODUCT.profitUSD,color:selectedVariant.label};
+ const item={id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name,sku:selectedVariant.sku,image:PRODUCT.image,quantity,country:selectedCountry,countryName:api.COUNTRIES[selectedCountry]?.name||"",currency:selectedCurrency,unitPriceUSD,unitPriceLocal:Number(unitPriceLocal.toFixed(2)),shippingCostUSD:Number(shippingRates[shippingCountryName]),productCostUSD:selectedVariant.cost,profitUSD:PRODUCT.profitUSD,relabelCostUSD:PRODUCT.relabelCostUSD,color:selectedVariant.label};
  
  return item;
 }
