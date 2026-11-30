@@ -487,8 +487,33 @@
       addButton.disabled=false;buyButton.disabled=false;
     }
     function resolveRateName(name){
-      const aliases={"United States of America":"United States","Russian Federation":"Russian Federation","Republic of Korea":"South Korea","Korea":"South Korea","Democratic People's Republic of Korea":"North Korea (Korea DPRK)","Iran":"Iran (Islamic Republic of)","Bolivia":"Bolivia (Plurinational State of)","Côte d'Ivoire":"Côte d’Ivoire","Congo (the Democratic Republic of the)":"Congo (Democratic Republic of the)","Lao People's Democratic Republic":"Laos","Moldova":"Moldova","North Macedonia":"North Macedonia","Türkiye":"Turkey","Venezuela":"Venezuela","Eswatini":"Eswatini","Taiwan":"Taiwan"};
-      return aliases[name]||name;
+      const aliases={
+        "United States of America":"United States",
+        "Republic of Korea":"South Korea",
+        "Korea":"South Korea",
+        "Democratic People's Republic of Korea":"North Korea (Korea DPRK)",
+        "Iran":"Iran (Islamic Republic of)",
+        "Bolivia":"Bolivia (Plurinational State of)",
+        "Côte d'Ivoire":"Côte d’Ivoire",
+        "Congo (the Democratic Republic of the)":"Congo (Democratic Republic of the)",
+        "Lao People's Democratic Republic":"Laos",
+        "Türkiye":"Turkey",
+        "Venezuela":"Venezuela",
+        "Hong Kong":"Hong Kong (China)",
+        "Macao":"Macao (China)",
+        "Russian Federation":"Russian Federation",
+        "Eswatini":"Eswatini",
+        "Taiwan":"Taiwan"
+      };
+      const alias=aliases[name]||name;
+      const norm=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+      if(Object.prototype.hasOwnProperty.call(SHIPPING_BY_NAME,alias)) return alias;
+      const key=Object.keys(SHIPPING_BY_NAME).find(k=>norm(k)===norm(alias));
+      return key||alias;
+    }
+    function getShippingRate(name){
+      const key=resolveRateName(name);
+      return Object.prototype.hasOwnProperty.call(SHIPPING_BY_NAME,key)?SHIPPING_BY_NAME[key]:undefined;
     }
     function populateCountries(){
       countrySelect.innerHTML='<option value="">Select destination</option>';
