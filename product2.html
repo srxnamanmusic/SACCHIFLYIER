@@ -176,7 +176,7 @@ footer{border-top:1px solid #222;text-align:center;padding:25px 15px;color:#777;
 <script src="reviews.js"></script>
 <script>
 "use strict";
-const PRODUCT={id:"product2",name:"Fleece Zip Up Jacket Women's Stand Collar Solid Color Loose Fit Casual Long Sleeve Outerwear Clothing",sku:"CJYD268159623WD",image:"product2-main.jpg",productCostUSD:6.14,profitUSD:20};
+const PRODUCT={id:"product2",name:"Fleece Zip Up Jacket Women's Stand Collar Solid Color Loose Fit Casual Long Sleeve Outerwear Clothing",sku:"CJYD268159623WD",image:"product2-main.jpg",productCostUSD:6.14,relabelCostUSD:0.20,profitUSD:25};
 const shippingRates={
 
             "Afghanistan": 22.31,
@@ -458,7 +458,7 @@ function updatePrice(){
  if(!isUS&&(!shippingCountryName||shippingRates[shippingCountryName]===null||shippingRates[shippingCountryName]===undefined)){showUnavailable("CJ shipping is unavailable for this destination.");return}
  selectedCurrency=country.currency;
  shippingUSD=isUS&&variant!==undefined?Number(variant):Number(shippingRates[shippingCountryName]);
- const total=Number((PRODUCT.productCostUSD+shippingUSD+PRODUCT.profitUSD).toFixed(2));
+ const total=Number((PRODUCT.productCostUSD+PRODUCT.relabelCostUSD+shippingUSD+PRODUCT.profitUSD).toFixed(2));
  const converted=api.convertUSD(total,selectedCurrency);if(converted===null){showUnavailable("Currency conversion is temporarily unavailable.");return}
  unitPriceUSD=total;unitPriceLocal=Number(converted.toFixed(2));priceEl.textContent=api.formatMoney(unitPriceLocal,selectedCurrency);
  shippingEl.textContent="Shipping included ("+api.formatMoney(shippingUSD,"USD")+") · Processing: 1–5 days for 73% of orders · Delivery: 5–11 days for 62% of orders.";
