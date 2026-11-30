@@ -28,39 +28,25 @@
     return countries[code]||null;
   }
   function getCurrency(){return countries[getCountry()]?.currency||"USD"}
-  async function loadCountries(force=false){
-    if(countriesPromise&&!force)return countriesPromise;
-    countriesPromise=(async()=>{
-      const cached=read(COUNTRY_CACHE_KEY,null);
-      if(!force&&cached&&cached.data&&Object.keys(cached.data).length>100&&!cached.data.IN&&Date.now()-cached.savedAt<7*864e5){countries=cached.data;return countries}
-      const endpoints=[
-        "https://restcountries.com/v3.1/all?fields=name,cca2,currencies",
-        "https://restcountries.com/v3.1/all"
-      ];
-      for(const url of endpoints){
-        try{
-          const res=await fetch(url,{cache:"no-store"});
-          if(!res.ok)continue;
-          const data=await res.json(), next={};
-          data.forEach(c=>{
-            const code=c.cca2, currency=Object.keys(c.currencies||{})[0];
-            if(code&&code!=="IN"&&currency)next[code]={name:c.name?.common||code,currency};
-          });
-          if(Object.keys(next).length>100){
-            countries=next;write(COUNTRY_CACHE_KEY,{savedAt:Date.now(),data:next});return countries;
-          }
-        }catch(error){}
-      }
-      if(cached?.data&&Object.keys(cached.data).length>100&&!cached.data.IN){
-        countries=cached.data;return countries;
-      }
-      // Last-resort country directory: retain the full alphabetical list from a
-      // previously stored country cache even when it is older than seven days.
-      // Never silently replace the directory with a single-country dropdown.
-      countries={};
-      return countries;
-    })();
-    return countriesPromise;
+  // Built-in ISO 3166-1 country/territory directory with ISO 4217 currencies.
+  // This list is local, so the destination selector does not depend on a country API.
+  const BUILTIN_CURRENCY_GROUPS={"AWG":["AW"],"AFN":["AF"],"AOA":["AO"],"XCD":["AI","AG","DM","GD","KN","LC","MS","VC"],"EUR":["AX","AD","TF","AT","BE","BL","CY","DE","ES","EE","FI","FR","GP","GR","GF","HR","IE","IT","LT","LU","LV","MF","MC","MT","ME","MQ","YT","NL","PT","RE","SM","PM","SK","SI","VA"],"ALL":["AL"],"AED":["AE"],"ARS":["AR"],"AMD":["AM"],"USD":["AS","AQ","BQ","EC","FM","GU","IO","MH","MP","PW","PR","SV","TC","TL","UM","US","VG","VI","ZW"],"AUD":["AU","CC","CX","HM","KI","NF","NR","TV"],"AZN":["AZ"],"BIF":["BI"],"XOF":["BJ","BF","CI","GW","ML","NE","SN","TG"],"BDT":["BD"],"BGN":["BG"],"BHD":["BH"],"BSD":["BS"],"BAM":["BA"],"BYN":["BY"],"BZD":["BZ"],"BMD":["BM"],"BOB":["BO"],"BRL":["BR"],"BBD":["BB"],"BND":["BN"],"BTN":["BT"],"NOK":["BV","NO","SJ"],"BWP":["BW"],"XAF":["CF","CM","CG","GA","GQ","TD"],"CAD":["CA"],"CHF":["CH","LI"],"CLP":["CL"],"CNY":["CN"],"CDF":["CD"],"NZD":["CK","NU","NZ","PN","TK"],"COP":["CO"],"KMF":["KM"],"CVE":["CV"],"CRC":["CR"],"CUP":["CU"],"XCG":["CW","SX"],"KYD":["KY"],"CZK":["CZ"],"DJF":["DJ"],"DKK":["DK","FO","GL"],"DOP":["DO"],"DZD":["DZ"],"EGP":["EG"],"ERN":["ER"],"MAD":["EH","MA"],"ETB":["ET"],"FJD":["FJ"],"FKP":["FK"],"GBP":["GB","GG","IM","JE","GS"],"GEL":["GE"],"GHS":["GH"],"GIP":["GI"],"GNF":["GN"],"GMD":["GM"],"GTQ":["GT"],"GYD":["GY"],"HKD":["HK"],"HNL":["HN"],"HTG":["HT"],"HUF":["HU"],"IDR":["ID"],"IRR":["IR"],"IQD":["IQ"],"ISK":["IS"],"ILS":["IL","PS"],"JMD":["JM"],"JOD":["JO"],"JPY":["JP"],"KZT":["KZ"],"KES":["KE"],"KGS":["KG"],"KHR":["KH"],"KRW":["KR"],"KWD":["KW"],"LAK":["LA"],"LBP":["LB"],"LRD":["LR"],"LYD":["LY"],"LKR":["LK"],"ZAR":["LS","NA","ZA"],"MOP":["MO"],"MDL":["MD"],"MGA":["MG"],"MVR":["MV"],"MXN":["MX"],"MKD":["MK"],"MMK":["MM"],"MNT":["MN"],"MZN":["MZ"],"MRU":["MR"],"MUR":["MU"],"MWK":["MW"],"MYR":["MY"],"XPF":["NC","PF","WF"],"NGN":["NG"],"NIO":["NI"],"NPR":["NP"],"OMR":["OM"],"PKR":["PK"],"PAB":["PA"],"PEN":["PE"],"PHP":["PH"],"PGK":["PG"],"PLN":["PL"],"KPW":["KP"],"PYG":["PY"],"QAR":["QA"],"RON":["RO"],"RUB":["RU"],"RWF":["RW"],"SAR":["SA"],"SDG":["SD"],"SGD":["SG"],"SHP":["SH"],"SBD":["SB"],"SLE":["SL"],"SOS":["SO"],"RSD":["RS"],"SSP":["SS"],"STN":["ST"],"SRD":["SR"],"SEK":["SE"],"SZL":["SZ"],"SCR":["SC"],"SYP":["SY"],"THB":["TH"],"TJS":["TJ"],"TMT":["TM"],"TOP":["TO"],"TTD":["TT"],"TND":["TN"],"TRY":["TR"],"TWD":["TW"],"TZS":["TZ"],"UGX":["UG"],"UAH":["UA"],"UYU":["UY"],"UZS":["UZ"],"VES":["VE"],"VND":["VN"],"VUV":["VU"],"WST":["WS"],"YER":["YE"],"ZMW":["ZM"]};
+  const REGION_NAMES=new Intl.DisplayNames(["en"],{type:"region"});
+  function buildBuiltinCountries(){
+    const next={};
+    Object.entries(BUILTIN_CURRENCY_GROUPS).forEach(([currency,codes])=>{
+      codes.forEach(code=>{
+        if(code==="IN")return;
+        const name=REGION_NAMES.of(code);
+        if(name&&name!==code)next[code]={name,currency};
+      });
+    });
+    return next;
+  }
+  async function loadCountries(){
+    countries=buildBuiltinCountries();
+    write(COUNTRY_CACHE_KEY,{savedAt:Date.now(),data:countries});
+    return countries;
   }
   async function loadRates(force=false){
     if(ratesPromise&&!force)return ratesPromise;
