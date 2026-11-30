@@ -33,20 +33,32 @@
     countriesPromise=(async()=>{
       const cached=read(COUNTRY_CACHE_KEY,null);
       if(!force&&cached&&cached.data&&Object.keys(cached.data).length>100&&!cached.data.IN&&Date.now()-cached.savedAt<7*864e5){countries=cached.data;return countries}
-      try{
-        const res=await fetch("https://restcountries.com/v3.1/all?fields=name,cca2,currencies");
-        if(!res.ok)throw Error("Country list unavailable");
-        const data=await res.json(), next={};
-        data.forEach(c=>{
-          const code=c.cca2, currency=Object.keys(c.currencies||{})[0];
-          if(code&&code!=="IN"&&currency)next[code]={name:c.name?.common||code,currency};
-        });
-        countries=next;write(COUNTRY_CACHE_KEY,{savedAt:Date.now(),data:next});return countries;
-      }catch(error){
-        if(cached?.data&&Object.keys(cached.data).length>100&&!cached.data.IN){countries=cached.data;return countries}
-        countries={US:{name:"United States",currency:"USD"}};
-        return countries;
+      const endpoints=[
+        "https://restcountries.com/v3.1/all?fields=name,cca2,currencies",
+        "https://restcountries.com/v3.1/all"
+      ];
+      for(const url of endpoints){
+        try{
+          const res=await fetch(url,{cache:"no-store"});
+          if(!res.ok)continue;
+          const data=await res.json(), next={};
+          data.forEach(c=>{
+            const code=c.cca2, currency=Object.keys(c.currencies||{})[0];
+            if(code&&code!=="IN"&&currency)next[code]={name:c.name?.common||code,currency};
+          });
+          if(Object.keys(next).length>100){
+            countries=next;write(COUNTRY_CACHE_KEY,{savedAt:Date.now(),data:next});return countries;
+          }
+        }catch(error){}
       }
+      if(cached?.data&&Object.keys(cached.data).length>100&&!cached.data.IN){
+        countries=cached.data;return countries;
+      }
+      // Last-resort country directory: retain the full alphabetical list from a
+      // previously stored country cache even when it is older than seven days.
+      // Never silently replace the directory with a single-country dropdown.
+      countries={};
+      return countries;
     })();
     return countriesPromise;
   }
