@@ -72,7 +72,7 @@ footer{border-top:1px solid #222;text-align:center;padding:25px 15px;color:#777;
 <main class="page-wrap"><nav class="breadcrumb"><a href="index.html">Home</a> / <a href="index.html#shop">Shop</a> / Phone Accessories</nav>
 <section class="product-layout"><div class="gallery"><div class="hero-frame"><img id="productMainImage" class="hero-image" src="product3-main.jpg" alt="E-Ink screen phone case"></div><div class="thumbs"><button class="thumb active" type="button"><img src="product3-main.jpg" alt=""></button></div><p class="gallery-note">E-INK SCREEN PHONE CASE · PRODUCT IMAGE</p></div>
 <div class="details"><p class="eyebrow">SACCHI FLYIER / ACCESSORIES</p><h1>E-INK SCREEN PHONE CASE</h1><p class="subtitle">Battery-free E-Ink screen phone case with NFC image projection through the INKZONE app. Personalize the back display with your chosen image.</p><p class="product-code" id="productSku">SELECT COLOUR AND PHONE MODEL</p><div class="rule"></div>
-<p class="price-label">Your price</p><div class="price" id="productPrice" aria-live="polite">Select country and phone model</div><p class="price-note">Displayed price includes product cost, destination shipping and the current $20 product margin.</p><div class="rule"></div>
+<p class="price-label">Your price</p><div class="price" id="productPrice" aria-live="polite">Select country and phone model</div><p class="price-note">Displayed price includes product cost, destination shipping and the current $25 product margin.</p><div class="rule"></div>
 <label class="field-label" for="countrySelect">SHIPPING DESTINATION</label><select class="select" id="countrySelect"><option value="">Loading available destinations…</option></select><p class="shipping-info" id="shippingMessage" aria-live="polite">Select your country to calculate the final price.</p>
 <div class="color-section"><span class="color-label">SELECT COLOUR</span><div class="color-options" id="colorOptions" role="group" aria-label="Select phone case colour"><button class="color-button active" type="button" data-color="Black" aria-pressed="true">Black</button><button class="color-button" type="button" data-color="Black Set" aria-pressed="false">Black Set</button><button class="color-button" type="button" data-color="Blue" aria-pressed="false">Blue</button><button class="color-button" type="button" data-color="Grey" aria-pressed="false">Grey</button><button class="color-button" type="button" data-color="Pink" aria-pressed="false">Pink</button><button class="color-button" type="button" data-color="White" aria-pressed="false">White</button></div></div>
 <div class="size-section" style="margin-top:23px"><label class="field-label" for="modelSelect">SELECT PHONE MODEL</label><select class="select" id="modelSelect"><option value="">Choose your iPhone model</option></select><p class="shipping-info" id="modelMessage" aria-live="polite">Black Set is only available for iPhone 15 Pro Max; White is unavailable for iPhone 12 series.</p></div>
@@ -120,14 +120,14 @@ footer{border-top:1px solid #222;text-align:center;padding:25px 15px;color:#777;
 <script src="reviews.js"></script>
 <script>
 "use strict";
-const PRODUCT={id:"product3",name:"E-ink Screen Phone Case",sku:"",image:"product3-main.jpg",profitUSD:20};
+const PRODUCT={id:"product3",name:"E-ink Screen Phone Case",sku:"",image:"product3-main.jpg",relabelCostUSD:0.20,profitUSD:25};
 const VARIANTS={
- "Black Set":{sku:"CJJT196419841OL",productCostUSD:26.79,usShippingUSD:7.30},
- "Black":{sku:"CJJT196419803CX",productCostUSD:26.20,usShippingUSD:6.88},
- "Blue":{sku:"CJJT196419832FU",productCostUSD:26.20,usShippingUSD:6.88},
- "Grey":{sku:"CJJT196419809IR",productCostUSD:26.20,usShippingUSD:6.88},
- "Pink":{sku:"CJJT196419865MN",productCostUSD:26.20,usShippingUSD:6.88},
- "White":{sku:"CJJT196419815OL",productCostUSD:26.20,usShippingUSD:6.88}
+ "Black Set":{sku:"CJJT196419841OL",productCostUSD:26.79},
+ "Black":{sku:"CJJT196419803CX",productCostUSD:26.20},
+ "Blue":{sku:"CJJT196419832FU",productCostUSD:26.20},
+ "Grey":{sku:"CJJT196419809IR",productCostUSD:26.20},
+ "Pink":{sku:"CJJT196419865MN",productCostUSD:26.20},
+ "White":{sku:"CJJT196419815OL",productCostUSD:26.20}
 };
 const shippingRates = {
         "Afghanistan": 131.16,
@@ -384,7 +384,7 @@ const quantityElement=document.getElementById("quantityNumber");
 let quantity=1,selectedCountry="",selectedCurrency="USD",unitPriceUSD=null,unitPriceLocal=null,shippingCountryName="";
 function currentVariant(){return VARIANTS[selectedColor] || null;}
 function currentProductCost(){const v=currentVariant();return v?v.productCostUSD:null;}
-function currentShippingUSD(){const v=currentVariant();if(!v)return null;if(selectedCountry==="US")return v.usShippingUSD;return shippingCountryName && shippingRates[shippingCountryName]!=null ? Number(shippingRates[shippingCountryName]) : null;}
+function currentShippingUSD(){const v=currentVariant();if(!v)return null;return shippingCountryName && shippingRates[shippingCountryName]!=null ? Number(shippingRates[shippingCountryName]) : null;}
 function setPriceVisible(visible){if(priceWrap===productPrice)return;if(priceWrap)priceWrap.classList.toggle("visible",visible)}
 function normalizeName(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"")}
 const aliases={"KR":"Korea","KP":"Korea (the Democratic People’s Republic of)","CD":"Congo (the Democratic Republic of the)","CG":"Congo","MD":"Moldova, Republic of","MK":"Macedonia (the former Yugoslav Republic of)","ST":"Sao Tome and Principe","SZ":"Swaziland","TR":"Turkey","CZ":"Czechia","BO":"Bolivia (Plurinational State of)","CI":"Côte d’Ivoire","PS":"Palestine State of","FM":"Micronesia (Federated States of)","VA":"Holy See","RU":"Russian Federation","TW":"Taiwan (Province of China)","TZ":"Tanzania, United Republic of","SY":"Syrian Arab Republic","IR":"Iran (Islamic Republic of)","LA":"Lao People’s Democratic Republic","VE":"Venezuela (Bolivarian Republic of)","BN":"Brunei Darussalam","CV":"Cabo Verde"};
@@ -403,7 +403,7 @@ function updatePrice(){
  selectedCurrency=c.currency;
  const variant=currentVariant();if(!variant){setUnavailable("This colour and phone model combination is unavailable.");return;}
  const shippingUSD=currentShippingUSD();if(shippingUSD===null){setUnavailable("CJ shipping is unavailable for this destination.");return;}
- const totalUSD=Number((variant.productCostUSD+shippingUSD+PRODUCT.profitUSD).toFixed(2));
+ const totalUSD=Number((variant.productCostUSD+PRODUCT.relabelCostUSD+shippingUSD+PRODUCT.profitUSD).toFixed(2));
  const ratePrice=api.convertUSD(totalUSD,selectedCurrency);
  if(ratePrice===null){setUnavailable("Reference conversion for "+selectedCurrency+" is unavailable. Please try again later.");return}
  unitPriceUSD=totalUSD;
@@ -423,7 +423,7 @@ function populateCountries(){
 }
 function createProductItem(){
  if(unitPriceUSD===null||unitPriceLocal===null)return null;
- const variant=currentVariant();const item={id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name,sku:variant.sku,image:PRODUCT.image,quantity,country:selectedCountry,countryName:api.COUNTRIES[selectedCountry]?.name||"",currency:selectedCurrency,unitPriceUSD,unitPriceLocal:Number(unitPriceLocal.toFixed(2)),shippingCostUSD:Number(currentShippingUSD()),productCostUSD:variant.productCostUSD,profitUSD:PRODUCT.profitUSD};
+ const variant=currentVariant();const item={id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name,sku:variant.sku,image:PRODUCT.image,quantity,country:selectedCountry,countryName:api.COUNTRIES[selectedCountry]?.name||"",currency:selectedCurrency,unitPriceUSD,unitPriceLocal:Number(unitPriceLocal.toFixed(2)),shippingCostUSD:Number(currentShippingUSD()),productCostUSD:variant.productCostUSD,profitUSD:PRODUCT.profitUSD,relabelCostUSD:PRODUCT.relabelCostUSD};
  if(selectedColor)item.color=selectedColor;
  item.model=selectedModel;
  return item;
@@ -582,12 +582,12 @@ countrySelect.addEventListener("change",()=>{try{api.setCountry(countrySelect.va
 "use strict";
 const PRODUCT={id:"product3",name:"E-ink Screen Phone Case",sku:"",image:"product3-main.jpg",profitUSD:20};
 const VARIANTS={
- "Black Set":{sku:"CJJT196419841OL",productCostUSD:26.79,usShippingUSD:7.30},
- "Black":{sku:"CJJT196419803CX",productCostUSD:26.20,usShippingUSD:6.88},
- "Blue":{sku:"CJJT196419832FU",productCostUSD:26.20,usShippingUSD:6.88},
- "Grey":{sku:"CJJT196419809IR",productCostUSD:26.20,usShippingUSD:6.88},
- "Pink":{sku:"CJJT196419865MN",productCostUSD:26.20,usShippingUSD:6.88},
- "White":{sku:"CJJT196419815OL",productCostUSD:26.20,usShippingUSD:6.88}
+ "Black Set":{sku:"CJJT196419841OL",productCostUSD:26.79},
+ "Black":{sku:"CJJT196419803CX",productCostUSD:26.20},
+ "Blue":{sku:"CJJT196419832FU",productCostUSD:26.20},
+ "Grey":{sku:"CJJT196419809IR",productCostUSD:26.20},
+ "Pink":{sku:"CJJT196419865MN",productCostUSD:26.20},
+ "White":{sku:"CJJT196419815OL",productCostUSD:26.20}
 };
 const shippingRates = {
         "Afghanistan": 131.16,
