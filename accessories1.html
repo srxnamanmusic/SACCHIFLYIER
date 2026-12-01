@@ -70,7 +70,7 @@ select{width:100%;padding:14px;border-radius:12px;border:1px solid #444;backgrou
 <script>
 "use strict";
 const PRODUCT={id:"accessories1",name:"Gym Dumbbell Necklace",sku:"CJZBLXLX18810-Silver",image:"accessories-1.jpg",productCostUSD:0.64,profitUSD:20};
-const shippingRates={ "Afghanistan":3.58, "United States":4.48 };
+const shippingRates={ "Afghanistan":3.58, "Albania":2.79, "United States":4.48 };
 const api=window.SacchiCart, countrySelect=document.getElementById("country"), priceEl=document.getElementById("productPrice"), shipEl=document.getElementById("shippingPrice"), qtyEl=document.getElementById("quantity"), addBtn=document.getElementById("addCart"), buyBtn=document.getElementById("buyNow");
 let quantity=1,selectedCode="",selectedCurrency="",unitUSD=null,unitLocal=null,shipUSD=null;
 const normalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"");
