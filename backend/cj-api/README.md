@@ -1,1 +1,2 @@
-CJ_API_KEY="CJ5770215@api@1bf6259e66b3475eb0e3b18eaa89d2ad"
+Sacchi Flyier - CJ Dropshipping API backend
+CJ credentials will be stored securely in Cloudflare Secrets.
