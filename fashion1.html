@@ -61,7 +61,7 @@ footer{border-top:1px solid #222;text-align:center;padding:25px 15px;color:#777;
 <div class="rule"></div>
 <p class="field-label">YOUR PRICE</p>
 <div class="price" id="productPrice">Select country</div>
-<p class="price-note">For A-country destinations, price includes product cost, $0.20 relabelling, confirmed CJ shipping and at least $25 profit. Other destinations are enabled only when their shipping rate is confirmed.</p>
+<p class="price-note">For supported destinations, price includes product cost, $0.20 relabelling, the listed CJ shipping rate and at least $25 profit. Cameroon 2XL shipping is estimated; all other listed Cameroon sizes use the rates provided.</p>
 <div class="rule"></div>
 <label for="style">STYLE</label>
 <select id="style"><option value="">Select style</option><option value="Cuba Leader 01SD">Cuba Leader 01SD</option><option value="Cuba Leads 1SD6">Cuba Leads 1SD6</option></select>
@@ -98,8 +98,10 @@ const PRODUCT={id:"fashion1",name:"Men's Loose-Fitting Lapel Button-Down Shirt",
 const VARIANTS=[
 {size:"S",sku:"CJMS332136201AZ",style:"Cuba Leads 1SD6",shippingUSD:7.66,weight:270},{size:"M",sku:"CJMS332136202BY",style:"Cuba Leads 1SD6",shippingUSD:7.80,weight:280},{size:"L",sku:"CJMS332136203CX",style:"Cuba Leads 1SD6",shippingUSD:7.95,weight:290},{size:"XL",sku:"CJMS332136204DW",style:"Cuba Leads 1SD6",shippingUSD:8.10,weight:300},{size:"2XL",sku:"CJMS332136205EV",style:"Cuba Leads 1SD6",shippingUSD:8.39,weight:310},{size:"3XL",sku:"CJMS332136206FU",style:"Cuba Leads 1SD6",shippingUSD:8.39,weight:320},{size:"4XL",sku:"CJMS332136207GT",style:"Cuba Leads 1SD6",shippingUSD:8.54,weight:330},{size:"5XL",sku:"CJMS332136208HS",style:"Cuba Leads 1SD6",shippingUSD:8.69,weight:340},{size:"6XL",sku:"CJMS332136209IR",style:"Cuba Leads 1SD6",shippingUSD:8.84,weight:350},
 {size:"S",sku:"CJMS332136217QJ",style:"Cuba Leader 01SD",shippingUSD:7.66,weight:270},{size:"M",sku:"CJMS332136216PK",style:"Cuba Leader 01SD",shippingUSD:7.80,weight:280},{size:"L",sku:"CJMS332136215OL",style:"Cuba Leader 01SD",shippingUSD:7.95,weight:290},{size:"XL",sku:"CJMS332136218RI",style:"Cuba Leader 01SD",shippingUSD:8.10,weight:300},{size:"2XL",sku:"CJMS332136210JQ",style:"Cuba Leader 01SD",shippingUSD:8.25,weight:310},{size:"3XL",sku:"CJMS332136211KP",style:"Cuba Leader 01SD",shippingUSD:8.39,weight:320},{size:"4XL",sku:"CJMS332136212LO",style:"Cuba Leader 01SD",shippingUSD:8.54,weight:330},{size:"5XL",sku:"CJMS332136213MN",style:"Cuba Leader 01SD",shippingUSD:8.69,weight:340},{size:"6XL",sku:"CJMS332136214NM",style:"Cuba Leader 01SD",shippingUSD:8.84,weight:350}];
+const A_COUNTRY_SHIPPING_ESTIMATED={CM:["2XL"]};
 const A_COUNTRY_SHIPPING={
 KH:{S:2.91,M:2.96,L:2.99,XL:3.03,"2XL":3.08,"3XL":3.11,"4XL":3.16},
+CM:{S:10.99,M:10.99,L:10.99,XL:11.99,"2XL":11.99,"3XL":11.99,"4XL":12.99},
 BD:{S:9.17,M:9.46,L:9.76,XL:10.04,"2XL":10.33,"3XL":10.63,"4XL":10.92,"5XL":11.21,"6XL":11.50},
 AF:{S:10.56,M:10.90,L:11.23,XL:11.56,"2XL":11.91,"3XL":12.24,"4XL":12.57,"5XL":12.91,"6XL":13.24},
 AL:{S:8.39,M:8.65,L:8.92,XL:9.19,"2XL":9.46,"3XL":9.73,"4XL":10.00,"5XL":10.26,"6XL":10.54},
@@ -137,7 +139,7 @@ function updatePrice(){
   if(converted===null){showUnavailable("Live reference exchange rate for "+selectedCurrency+" is unavailable.");return}
   unitUSD=sellingUSD;unitLocal=Number(converted.toFixed(2));
   priceEl.textContent=api.formatMoney(unitLocal,selectedCurrency);
-  shipEl.textContent="Cheapest confirmed CJ shipping: $"+shipUSD.toFixed(2)+" USD. Includes $0.20 relabelling and at least $25 profit.";
+  const estimated=A_COUNTRY_SHIPPING_ESTIMATED[selectedCode]?.includes(selectedVariant.size);shipEl.textContent=(estimated?"Estimated CJ shipping: $":"Cheapest CJ shipping: $")+shipUSD.toFixed(2)+" USD"+(estimated?" (2XL rate is unverified). ":". ")+"Includes $0.20 relabelling and at least $25 profit.";
   addBtn.disabled=buyBtn.disabled=false;return;
  }
  if(selectedCode!=="US"){showUnavailable("Shipping rate is not yet confirmed for this destination.");return}
