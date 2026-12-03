@@ -341,6 +341,9 @@ function updatePrice(){
  if(!selectedCode){priceEl.textContent="Select country";shipEl.textContent="Choose your country to see the final price in your currency.";return}
  const c=api.COUNTRIES[selectedCode];if(!c){showUnavailable("Country details could not be loaded. Please refresh the page.");return}
  selectedCurrency=c.currency;
+ if(A_COUNTRY_SHIPPING_ESTIMATED[selectedCode]?.includes(selectedVariant.size)){
+  showUnavailable("CJ shipping rate is not verified for this destination and size yet.");return;
+ }
  if(A_COUNTRY_SHIPPING[selectedCode]){
   shipUSD=A_COUNTRY_SHIPPING[selectedCode][selectedVariant.size];
   if(!Number.isFinite(shipUSD)){showUnavailable("CJ shipping is not confirmed for this size in this destination yet.");return;}
