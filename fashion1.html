@@ -385,11 +385,11 @@ function updatePrice(){
 function populateSizes(){const style=styleSelect.value;sizeSelect.innerHTML='<option value="">Select size</option>';sizeSelect.disabled=!style;VARIANTS.filter(v=>v.style===style).forEach(v=>{const o=document.createElement("option");o.value=v.sku;o.textContent=v.size;sizeSelect.appendChild(o)});updatePrice();}
 function populateCountries(){
  const previous=api.getCountry();countrySelect.innerHTML='<option value="">Select your country</option>';
- Object.entries(api.COUNTRIES).filter(([code])=>code!=="IN").sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([code,c])=>{const o=document.createElement("option");o.value=code;o.textContent=c.name+" ("+c.currency+")";countrySelect.appendChild(o)});
+ Object.entries(api.COUNTRIES).filter(([code])=>code!=="IN").sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([code,c])=>{const o=document.createElement("option");o.value=code;o.textContent=(code==="CV"?"Cabo Verde":c.name)+" ("+c.currency+")";countrySelect.appendChild(o)});
  if(api.COUNTRIES[previous]&&previous!=="IN")countrySelect.value=previous;
  updatePrice();
 }
-function item(){return {id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name,sku:selectedVariant?.sku||"",variant:selectedVariant?.size||"",style:selectedVariant?.style||"",image:PRODUCT.image,quantity,country:selectedCode,countryName:api.COUNTRIES[selectedCode]?.name||"",currency:selectedCurrency,unitPriceUSD:unitUSD,unitPriceLocal:unitLocal,shippingCostUSD:shipUSD,productCostUSD:PRODUCT.productCostUSD,profitUSD:PRODUCT.profitUSD}}
+function item(){return {id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name,sku:selectedVariant?.sku||"",variant:selectedVariant?.size||"",style:selectedVariant?.style||"",image:PRODUCT.image,quantity,country:selectedCode,countryName:selectedCode==="CV"?"Cabo Verde":(api.COUNTRIES[selectedCode]?.name||""),currency:selectedCurrency,unitPriceUSD:unitUSD,unitPriceLocal:unitLocal,shippingCostUSD:shipUSD,productCostUSD:PRODUCT.productCostUSD,profitUSD:PRODUCT.profitUSD}}
 styleSelect.addEventListener("change",()=>{populateSizes()});
 sizeSelect.addEventListener("change",updatePrice);
 countrySelect.addEventListener("change",()=>{try{api.setCountry(countrySelect.value)}catch(e){}updatePrice()});
