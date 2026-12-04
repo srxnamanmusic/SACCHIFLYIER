@@ -371,7 +371,7 @@ function updatePrice(){
   if(converted===null){showUnavailable("Live reference exchange rate for "+selectedCurrency+" is unavailable.");return}
   unitUSD=sellingUSD;unitLocal=Number(converted.toFixed(2));
   priceEl.textContent=api.formatMoney(unitLocal,selectedCurrency);
-  const estimated=A_COUNTRY_SHIPPING_ESTIMATED[selectedCode]?.includes(selectedVariant.size);shipEl.textContent=(selectedCode==="LV"?"CJ shipping + tariff: $":estimated?"Estimated CJ shipping: $":"Cheapest CJ shipping: $")+shipUSD.toFixed(2)+" USD"+(estimated?" (shipping estimate, not verified by CJ). ":selectedCode==="LV"?". CJ tariff included; DDU customs inspection may still result in additional duties or taxes. ":". ")+"Includes $0.20 relabelling and at least $25 profit.";
+  const estimated=A_COUNTRY_SHIPPING_ESTIMATED[selectedCode]?.includes(selectedVariant.size);shipEl.textContent=(selectedCode==="LV"?"CJ shipping + tariff: $":estimated?"Estimated CJ shipping: $":"Cheapest CJ shipping: $")+shipUSD.toFixed(2)+" USD"+(estimated?" (shipping estimate, not verified by CJ). ":". ")+"Includes $0.20 relabelling and at least $25 profit.";
   addBtn.disabled=buyBtn.disabled=false;return;
  }
  if(selectedCode!=="US"){showUnavailable("Shipping rate is not yet confirmed for this destination.");return}
