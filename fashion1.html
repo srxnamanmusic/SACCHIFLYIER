@@ -358,7 +358,7 @@ function updatePrice(){
  if(!selectedCode){priceEl.textContent="Select country";shipEl.textContent="Choose your country to see the final price in your currency.";return}
  const c=api.COUNTRIES[selectedCode];if(!c){showUnavailable("Country details could not be loaded. Please refresh the page.");return}
  selectedCurrency=c.currency;
- if(selectedCode==="CU"){showUnavailable("Shipping is currently unavailable to Cuba.");return;}
+ if(["CU","GD","GP"].includes(selectedCode)){const unavailableNames={CU:"Cuba",GD:"Grenada",GP:"Guadeloupe"};showUnavailable("Shipping is currently unavailable to "+unavailableNames[selectedCode]+".");return;}
  if(A_COUNTRY_SHIPPING_ESTIMATED[selectedCode]?.includes(selectedVariant.size)){
   showUnavailable("CJ shipping rate is not verified for this destination and size yet.");return;
  }
