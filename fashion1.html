@@ -91,7 +91,7 @@ footer{border-top:1px solid #222;text-align:center;padding:25px 15px;color:#777;
 <div class="sf-full"><button type="submit">SUBMIT REVIEW</button><p class="sf-review-note" data-sf-review-status>Submitting opens your email app so you can send your review to Sacchi Flyier. Reviews are not published automatically.</p></div>
 </form></div></div></section>
 <footer>© 2026 SACCHI FLYIER — FLY BEYOND LIMIT</footer>
-<script src="cart.js"></script><script src="reviews.js"></script>
+<script src="cart.js?v=sf-country-fix-20261205"></script><script src="reviews.js"></script>
 <script>
 "use strict";
 const PRODUCT={id:"fashion1",name:"Men's Loose-Fitting Lapel Button-Down Shirt",image:"fashion-1.jpg",productCostUSD:4.74,profitUSD:25};
@@ -399,8 +399,11 @@ buyBtn.addEventListener("click",()=>{if(unitUSD===null)return;try{api.buyNow(ite
  sizeSelect.disabled=true;
  countrySelect.innerHTML='<option value="">Loading countries…</option>';
  try{
+  if(!api || typeof api.loadCountries!=="function") throw new Error("Country service did not load. Please refresh the page.");
   await api.loadCountries();
+  if(!api.COUNTRIES || !Object.keys(api.COUNTRIES).length) throw new Error("Country directory is empty.");
   populateCountries();
+  if(countrySelect.options.length<2) throw new Error("No delivery destinations were added.");
   api.loadRates().then(()=>updatePrice()).catch(()=>updatePrice());
  }catch(error){
   countrySelect.innerHTML='<option value="">Countries unavailable — refresh page</option>';
