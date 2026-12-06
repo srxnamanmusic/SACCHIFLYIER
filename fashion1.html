@@ -352,8 +352,9 @@ function updatePrice(){
   showUnavailable("CJ shipping rate is not verified for this destination and size yet.");return;
  }
  if(A_COUNTRY_SHIPPING[selectedCode]){
-  shipUSD=A_COUNTRY_SHIPPING[selectedCode][selectedVariant.size];
-  if(!Number.isFinite(shipUSD)){showUnavailable("CJ shipping is not confirmed for this size in this destination yet.");return;}
+  const countryRates=A_COUNTRY_SHIPPING[selectedCode];
+  if(!Object.prototype.hasOwnProperty.call(countryRates,selectedVariant.size)||!Number.isFinite(countryRates[selectedVariant.size])){showUnavailable("Price unavailable: no shipping price is listed for this size in this destination.");return;}
+  shipUSD=countryRates[selectedVariant.size];
   const base=Number((PRODUCT.productCostUSD+0.20+shipUSD+PRODUCT.profitUSD).toFixed(2));
   const sellingUSD=Math.ceil(base-0.99)+0.99;
   const converted=api.convertUSD(sellingUSD,selectedCurrency);
@@ -365,6 +366,7 @@ function updatePrice(){
   addBtn.disabled=buyBtn.disabled=false;return;
  }
  if(selectedCode!=="US"){showUnavailable("Shipping rate is not yet confirmed for this destination.");return}
+ if(!Number.isFinite(selectedVariant.shippingUSD)){showUnavailable("Price unavailable: no shipping price is listed for this size in this destination.");return;}
  shipUSD=selectedVariant.shippingUSD;
  const total=Number((PRODUCT.productCostUSD+0.20+shipUSD+PRODUCT.profitUSD).toFixed(2));
  const converted=api.convertUSD(total,selectedCurrency);
