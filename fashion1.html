@@ -348,9 +348,6 @@ function updatePrice(){
  const c=api.COUNTRIES[selectedCode];if(!c){showUnavailable("Country details could not be loaded. Please refresh the page.");return}
  selectedCurrency=c.currency;
  if(["CU","GD","GP"].includes(selectedCode)){const unavailableNames={CU:"Cuba",GD:"Grenada",GP:"Guadeloupe"};showUnavailable("Shipping is currently unavailable to "+unavailableNames[selectedCode]+".");return;}
- if(A_COUNTRY_SHIPPING_ESTIMATED[selectedCode]?.includes(selectedVariant.size)){
-  showUnavailable("CJ shipping rate is not verified for this destination and size yet.");return;
- }
  if(A_COUNTRY_SHIPPING[selectedCode]){
   const countryRates=A_COUNTRY_SHIPPING[selectedCode];
   if(!Object.prototype.hasOwnProperty.call(countryRates,selectedVariant.size)||!Number.isFinite(countryRates[selectedVariant.size])){showUnavailable("Price unavailable: no shipping price is listed for this size in this destination.");return;}
@@ -379,7 +376,7 @@ function updatePrice(){
 function populateSizes(){const style=styleSelect.value;sizeSelect.innerHTML='<option value="">Select size</option>';sizeSelect.disabled=!style;VARIANTS.filter(v=>v.style===style).forEach(v=>{const o=document.createElement("option");o.value=v.sku;o.textContent=v.size;sizeSelect.appendChild(o)});updatePrice();}
 function populateCountries(){
  const previous=api.getCountry();countrySelect.innerHTML='<option value="">Select your country</option>';
- Object.entries(api.COUNTRIES).filter(([code])=>code!=="IN").sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([code,c])=>{const o=document.createElement("option");o.value=code;o.textContent=(code==="CV"?"Cabo Verde":c.name)+" ("+c.currency+")";countrySelect.appendChild(o)});
+ Object.entries(api.COUNTRIES).filter(([code])=>code!=="IN"&&!["GD","GP"].includes(code)&&A_COUNTRY_SHIPPING[code]&&Object.values(A_COUNTRY_SHIPPING[code]).some(price=>Number.isFinite(price))).sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([code,c])=>{const o=document.createElement("option");o.value=code;o.textContent=(code==="CV"?"Cabo Verde":c.name)+" ("+c.currency+")";countrySelect.appendChild(o)});
  if(api.COUNTRIES[previous]&&previous!=="IN")countrySelect.value=previous;
  updatePrice();
 }
