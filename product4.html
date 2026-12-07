@@ -491,11 +491,11 @@ function updatePrice(){
  shippingMessage.textContent="Shipping included. Local price converted from USD using reference exchange rates.";
 }
 function populateCountries(){
- const previous=api.getCountry();countrySelect.innerHTML='<option value="">Select your country</option>';
+ countrySelect.innerHTML='<option value="">Select your country</option>';
  Object.entries(api.COUNTRIES).sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([code,c])=>{
   if(code==="IN")return;const option=document.createElement("option");option.value=code;option.textContent=c.name+" ("+c.currency+")";countrySelect.appendChild(option);
  });
- if(api.COUNTRIES[previous])countrySelect.value=previous;
+ countrySelect.value="";
  updatePrice();
 }
 function createProductItem(){
