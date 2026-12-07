@@ -518,11 +518,11 @@
       return Object.prototype.hasOwnProperty.call(SHIPPING_BY_NAME,key)?SHIPPING_BY_NAME[key]:undefined;
     }
     function populateCountries(){
-      countrySelect.innerHTML='<option value="">Select destination</option>';
+      countrySelect.innerHTML='<option value="">Select your country</option>';
       const entries=Object.entries(api.COUNTRIES).filter(([code,c])=>code!=="IN").sort((a,b)=>a[1].name.localeCompare(b[1].name));
       entries.forEach(([code,c])=>{const rate=SHIPPING_BY_NAME[c.name]??SHIPPING_BY_NAME[resolveRateName(c.name)];const o=document.createElement("option");o.value=code;o.textContent=c.name+" ("+c.currency+")"+(rate==null?" — shipping unavailable":"");countrySelect.appendChild(o)});
-      const preferred=api.getCountry();countrySelect.value=preferred&&preferred!=="IN"?preferred:"US";
-      if(!countrySelect.value)countrySelect.value="";updatePrice();
+      countrySelect.value="";
+      updatePrice();
     }
     function createCartItem(){
       if(unitPriceUSD===null||unitPriceLocal===null||shippingUSD===null)return null;
