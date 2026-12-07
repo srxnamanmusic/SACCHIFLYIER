@@ -152,6 +152,6 @@ document.getElementById("increaseQty").addEventListener("click",()=>{quantity=Ma
 document.getElementById("decreaseQty").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);qtyEl.textContent=quantity});
 addBtn.addEventListener("click",()=>{if(unitUSD===null)return;try{api.add(item());alert("Product added to your cart.")}catch(e){alert(e.message||"Unable to add this product.")}});
 buyBtn.addEventListener("click",()=>{if(unitUSD===null)return;try{api.buyNow(item())}catch(e){alert(e.message||"Unable to continue to checkout.")}});
-(async()=>{sizeSelect.disabled=true;await api.refreshCurrencyData();populateCountries()})();
+(async()=>{sizeSelect.disabled=true;try{await api.refreshCurrencyData()}catch(error){console.warn("Currency data refresh failed; loading destinations anyway.",error)}populateCountries()})();
 </script>
 </body>
