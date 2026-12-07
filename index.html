@@ -133,8 +133,35 @@ body{background:var(--sf-bg)!important;color:var(--sf-white)!important;font-fami
 .sf-contact-social:hover{background:#1a1a1a;border-color:#888;transform:translateY(-3px)}
 .sf-contact-social span{font-size:21px}
 .sf-contact-note{margin-top:26px;color:#777;font-size:11px;letter-spacing:1px}
-@media(max-width:800px){.sf-contact-layout{grid-template-columns:1fr;gap:65px}}
-@media(max-width:480px){.sf-global-contact{padding:65px 5vw}.sf-contact-heading{font-size:54px}.sf-contact-item{grid-template-columns:55px 1fr;gap:16px}.sf-contact-icon{width:55px;height:55px}.sf-contact-value{font-size:15px}.sf-contact-social-grid{grid-template-columns:1fr 1fr;gap:10px}.sf-contact-social{padding:12px;font-size:13px}}
+@media(max-width:800px){
+  .sf-global-contact{padding:72px 6vw 78px}
+  .sf-contact-layout{grid-template-columns:1fr;gap:54px}
+  .sf-contact-intro{max-width:620px;margin-bottom:30px}
+  .sf-contact-list{gap:20px}
+  .sf-contact-social-grid{max-width:620px}
+}
+@media(max-width:480px){
+  .sf-global-contact{padding:54px 20px 60px;overflow:hidden}
+  .sf-contact-layout{gap:44px}
+  .sf-contact-kicker{font-size:13px;letter-spacing:3px;margin-bottom:16px}
+  .sf-contact-kicker::before{height:25px}
+  .sf-contact-heading{font-size:clamp(39px,11vw,50px);line-height:1.02;margin-bottom:14px}
+  .sf-contact-intro{font-size:14px;line-height:1.7;margin-bottom:26px}
+  .sf-contact-item{grid-template-columns:46px minmax(0,1fr);gap:13px;min-height:64px}
+  .sf-contact-icon{width:46px;height:46px;font-size:20px}
+  .sf-contact-label{font-size:12px;letter-spacing:2px;margin-bottom:5px}
+  .sf-contact-value{font-size:14px;line-height:1.55;overflow-wrap:anywhere;word-break:break-word}
+  .sf-contact-social-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:26px}
+  .sf-contact-social{min-height:58px;justify-content:flex-start;gap:8px;padding:10px;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+  .sf-contact-social span{font-size:18px;flex:0 0 auto}
+  .sf-contact-note{font-size:9px;line-height:1.6;letter-spacing:.8px;margin-top:20px}
+}
+@media(max-width:350px){
+  .sf-contact-social-grid{grid-template-columns:1fr}
+  .sf-contact-social{min-height:52px}
+  .sf-contact-item{grid-template-columns:42px minmax(0,1fr);gap:11px}
+  .sf-contact-icon{width:42px;height:42px}
+}
 
 </style>
 </head>
