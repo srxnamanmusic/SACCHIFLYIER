@@ -465,9 +465,10 @@ function updatePrice(){
  addButton.disabled=!selectedSize;buyButton.disabled=!selectedSize;
 }
 function populateCountries(){
- const previous=api.getCountry();countrySelect.innerHTML='<option value="">Select your country</option>';
+ countrySelect.innerHTML='<option value="">Select your country</option>';
  Object.entries(api.COUNTRIES).sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([code,c])=>{if(code==="IN")return;const option=document.createElement("option");option.value=code;option.textContent=c.name+" ("+c.currency+")";countrySelect.appendChild(option)});
- if(api.COUNTRIES[previous]&&previous!=="IN")countrySelect.value=previous;updatePrice();
+ countrySelect.value="";
+ updatePrice();
 }
 const variantSkus={
  "Dark Blue":{S:"CJYD268159601AZ",M:"CJYD268159602BY",L:"CJYD268159603CX",XL:"CJYD268159604DW","2XL":"CJYD268159605EV","3XL":"CJYD268159606FU"},
