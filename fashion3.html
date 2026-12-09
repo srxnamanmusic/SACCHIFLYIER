@@ -185,7 +185,6 @@ function updatePrice(){
  addBtn.disabled=buyBtn.disabled=false;
 }
 function populateCountries(){
- const previous=api.getCountry();
  countrySelect.innerHTML='<option value="" selected>Select your country</option>';
  Object.entries(api.COUNTRIES||{})
   .filter(([code])=>code==="US"||Object.prototype.hasOwnProperty.call(shippingRates,code))
@@ -196,9 +195,8 @@ function populateCountries(){
    option.textContent=c.name+" ("+c.currency+")";
    countrySelect.appendChild(option);
   });
- if(previous&&Array.from(countrySelect.options).some(option=>option.value===previous)){
-  countrySelect.value=previous;
- }
+ countrySelect.value="";
+ try{api.setCountry("")}catch(e){}
  updatePrice();
 }
 function item(){return {id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name+" — "+colorSelect.value+" — "+sizeSelect.value,sku:current[0],image:PRODUCT.image,quantity,country:selectedCode,countryName:api.COUNTRIES[selectedCode]?.name||"",currency:selectedCurrency,unitPriceUSD:unitUSD,unitPriceLocal:unitLocal,shippingCostUSD:shipUSD,productCostUSD:PRODUCT.productCostUSD,profitUSD:PRODUCT.profitUSD,variant:{style:colorSelect.value,size:sizeSelect.value,weightGrams:current[1]}}}
