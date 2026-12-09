@@ -66,7 +66,7 @@ footer{border-top:1px solid #222;text-align:center;padding:25px 15px;color:#777;
 <label for="color">STYLE</label>
 <select id="color"><option value="" selected disabled>Select your style</option><option value="TKPA711">TKPA711 style</option><option value="TKPA712">TKPA712 style</option><option value="TKPA713">TKPA713 style</option><option value="TKPA714">TKPA714 style</option><option value="TKPA715">TKPA715 style</option><option value="TKPA716">TKPA716 style</option></select>
 <label for="size">SIZE</label>
-<select id="size"><option value="" selected disabled>Select your size</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="2XL">2XL</option></select>
+<select id="size" disabled><option value="" selected disabled>Select your size</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="2XL">2XL</option></select>
 <label for="country">SHIPPING DESTINATION</label>
 <select id="country"><option value="" selected disabled>Select your country</option></select>
 <div class="shipping-price" id="shippingPrice">Choose your country to see the final price in your currency.</div>
@@ -110,21 +110,99 @@ const api=window.SacchiCart,countrySelect=document.getElementById("country"),pri
 let quantity=1,selectedCode="",selectedCurrency="",unitUSD=null,unitLocal=null,shipUSD=null,current=null;
 function unavailable(msg){unitUSD=unitLocal=shipUSD=null;priceEl.textContent="Price unavailable";shipEl.textContent=msg;addBtn.disabled=buyBtn.disabled=true}
 function updatePrice(){
- selectedCode=countrySelect.value;current=variants[colorSelect.value]?.[sizeSelect.value]||null;skuEl.textContent=current?"SKU: "+current[0]:"Variant unavailable";unitUSD=unitLocal=shipUSD=null;addBtn.disabled=buyBtn.disabled=true;
- if(!current){unavailable("This variant is not available.");return}
- if(!selectedCode){priceEl.textContent="Select country";shipEl.textContent="Choose your country to see the final price in your currency.";return}
- const c=api.COUNTRIES[selectedCode];if(!c){unavailable("Country details could not be loaded. Please refresh.");return}
- if(selectedCode==="US"){shipUSD=current[2]}else{shipUSD=shippingRates[selectedCode]?.[current[1]]??null}
- if(typeof shipUSD!=="number"){unavailable("A verified shipping rate is not available for this variant and destination.");return}
- const total=Number((PRODUCT.productCostUSD+shipUSD+PRODUCT.profitUSD).toFixed(2)),converted=api.convertUSD(total,c.currency);
- if(converted===null){unavailable("Reference exchange rate for "+c.currency+" is unavailable.");return}
- selectedCurrency=c.currency;unitUSD=total;unitLocal=Number(converted.toFixed(2));priceEl.textContent=api.formatMoney(unitLocal,selectedCurrency);
- shipEl.textContent=selectedCode==="AF"?"Shipping included via CJPacket Liquid Line. Variant weight: "+current[1]+" g. Estimated delivery: 20–60 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="AL"?"Shipping included via CJPacket EUB. Variant weight: "+current[1]+" g. Estimated delivery: 12–50 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="DZ"?"Shipping included via CJPacket Liquid Line. Variant weight: "+current[1]+" g. Estimated delivery: 20–60 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="AD"?"Shipping included via CJPacket Liquid Line. Variant weight: "+current[1]+" g. Estimated delivery: 20–60 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="AO"?"Shipping included via CJPacket EUB. Variant weight: "+current[1]+" g. Estimated delivery: 12–50 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="AI"?"Shipping included via CJPacket Liquid Line. Variant weight: "+current[1]+" g. Estimated delivery: 20–60 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="AG"?"Shipping included via CJPacket Liquid Line. Variant weight: "+current[1]+" g. Estimated delivery: 20–60 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="AR"?"Shipping included via CJPacket EUB. Variant weight: "+current[1]+" g. Estimated delivery: 12–50 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="AM"?"Shipping included via CJPacket EUB. Variant weight: "+current[1]+" g. Estimated delivery: 12–50 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="AW"?"Shipping included via CJPacket EUB. Variant weight: "+current[1]+" g. Estimated delivery: 12–50 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="AU"?"Shipping included via CJPacket EUB. Variant weight: "+current[1]+" g. Estimated delivery: 12–50 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="AT"?"Shipping included via CJPacket EUB. Variant weight: "+current[1]+" g. Estimated delivery: 12–50 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="AZ"?"Shipping included via CJPacket EUB. Variant weight: "+current[1]+" g. Estimated delivery: 12–50 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="BS"?"Shipping included via CJPacket Liquid Line. Variant weight: "+current[1]+" g. Estimated delivery: 20–60 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="BB"?"Shipping included via CJPacket Liquid Line. Variant weight: "+current[1]+" g. Estimated delivery: 20–60 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="BY"?"Shipping included via CJPacket EUB. Variant weight: "+current[1]+" g. Estimated delivery: 12–50 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="BE"?"Shipping included via CJPacket EUB. Variant weight: "+current[1]+" g. Estimated delivery: 12–50 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="BZ"?"Shipping included via CJPacket Liquid Line. Variant weight: "+current[1]+" g. Estimated delivery: 20–60 days. Important: CJ states it will not accept disputes for shipments to Belize due to limited international transportation. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes.":selectedCode==="BJ"?"Shipping included via CJPacket Liquid Line. Variant weight: "+current[1]+" g. Estimated delivery: 20–60 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).":selectedCode==="BM"?"Shipping included via CJPacket Liquid Line. Variant weight: "+current[1]+" g. Estimated delivery: 20–60 days. DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%). Recipient phone number must be 6–32 digits, symbols or spaces.":"US shipping included via LuWei Ordinary US. Variant weight: "+current[1]+" g. Estimated delivery: 5–11 days for 62% of orders.";
+ selectedCode=countrySelect.value;
+ current=variants[colorSelect.value]?.[sizeSelect.value]||null;
+ skuEl.textContent=current?"SKU: "+current[0]:"Select a style and size";
+ unitUSD=unitLocal=shipUSD=null;
+ addBtn.disabled=buyBtn.disabled=true;
+ if(!colorSelect.value||!sizeSelect.value){
+  priceEl.textContent="Select style and size";
+  shipEl.textContent="Choose your style, size and country to see the final price in your currency.";
+  return;
+ }
+ if(!current){
+  priceEl.textContent="Variant unavailable";
+  shipEl.textContent="This style and size combination is not available.";
+  return;
+ }
+ if(!selectedCode){
+  priceEl.textContent="Select country";
+  shipEl.textContent="Choose your country to see the final price in your currency.";
+  return;
+ }
+ const c=api.COUNTRIES[selectedCode];
+ if(!c){unavailable("Country details could not be loaded. Please refresh.");return}
+ if(selectedCode==="US"){
+  shipUSD=current[2];
+ }else{
+  const countryRates=shippingRates[selectedCode];
+  shipUSD=countryRates&&Object.prototype.hasOwnProperty.call(countryRates,current[1])?countryRates[current[1]]:null;
+ }
+ if(!Number.isFinite(shipUSD)){
+  unavailable("Shipping is not currently available for this variant and destination. Please select another listed destination.");
+  return;
+ }
+ const total=Number((PRODUCT.productCostUSD+shipUSD+PRODUCT.profitUSD).toFixed(2));
+ const converted=api.convertUSD(total,c.currency);
+ if(converted===null){
+  unavailable("The reference exchange rate for "+c.currency+" is currently unavailable. Please try again later.");
+  return;
+ }
+ selectedCurrency=c.currency;
+ unitUSD=total;
+ unitLocal=Number(converted.toFixed(2));
+ priceEl.textContent=api.formatMoney(unitLocal,selectedCurrency);
+ const details={
+  AF:["CJPacket Liquid Line","20–60 days"],
+  AL:["CJPacket EUB","12–50 days"],
+  DZ:["CJPacket Liquid Line","20–60 days"],
+  AD:["CJPacket Liquid Line","20–60 days"],
+  AO:["CJPacket EUB","12–50 days"],
+  AI:["CJPacket Liquid Line","20–60 days"],
+  AG:["CJPacket Liquid Line","20–60 days"],
+  AR:["CJPacket EUB","12–50 days"],
+  AM:["CJPacket EUB","12–50 days"],
+  AW:["CJPacket EUB","12–50 days"],
+  AU:["CJPacket EUB","12–50 days"],
+  AT:["CJPacket EUB","12–50 days"],
+  AZ:["CJPacket EUB","12–50 days"],
+  BS:["CJPacket Liquid Line","20–60 days"],
+  BB:["CJPacket Liquid Line","20–60 days"],
+  BY:["CJPacket EUB","12–50 days"],
+  BE:["CJPacket EUB","12–50 days"],
+  BZ:["CJPacket Liquid Line","20–60 days"],
+  BJ:["CJPacket Liquid Line","20–60 days"],
+  BM:["CJPacket Liquid Line","20–60 days"]
+ };
+ if(selectedCode==="US"){
+  shipEl.textContent="Shipping included via LuWei Ordinary US. Variant weight: "+current[1]+" g. Estimated delivery: 5–11 days for 62% of orders.";
+ }else{
+  const info=details[selectedCode];
+  const customs="DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).";
+  const special=selectedCode==="BZ"?" Important: CJ states it will not accept disputes for shipments to Belize due to limited international transportation.":selectedCode==="BM"?" Recipient phone number must be 6–32 digits, symbols or spaces.":"";
+  shipEl.textContent="Shipping included via "+info[0]+". Shipping: $"+shipUSD.toFixed(2)+" USD. Variant weight: "+current[1]+" g. Estimated delivery: "+info[1]+". "+customs+special;
+ }
  addBtn.disabled=buyBtn.disabled=false;
 }
-function populateCountries(){const previous=api.getCountry();countrySelect.innerHTML='<option value="" selected>Select your country</option>';Object.entries(api.COUNTRIES).filter(([code])=>code==="US"||Object.prototype.hasOwnProperty.call(shippingRates,code)).sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([code,c])=>{const o=document.createElement("option");o.value=code;o.textContent=c.name+" ("+c.currency+")";countrySelect.appendChild(o)});if(previous&&Array.from(countrySelect.options).some(o=>o.value===previous))countrySelect.value=previous;updatePrice()}
+function populateCountries(){
+ const previous=api.getCountry();
+ countrySelect.innerHTML='<option value="" selected>Select your country</option>';
+ Object.entries(api.COUNTRIES||{})
+  .filter(([code])=>code==="US"||Object.prototype.hasOwnProperty.call(shippingRates,code))
+  .sort((a,b)=>a[1].name.localeCompare(b[1].name))
+  .forEach(([code,c])=>{
+   const option=document.createElement("option");
+   option.value=code;
+   option.textContent=c.name+" ("+c.currency+")";
+   countrySelect.appendChild(option);
+  });
+ if(previous&&Array.from(countrySelect.options).some(option=>option.value===previous)){
+  countrySelect.value=previous;
+ }
+ updatePrice();
+}
 function item(){return {id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name+" — "+colorSelect.value+" — "+sizeSelect.value,sku:current[0],image:PRODUCT.image,quantity,country:selectedCode,countryName:api.COUNTRIES[selectedCode]?.name||"",currency:selectedCurrency,unitPriceUSD:unitUSD,unitPriceLocal:unitLocal,shippingCostUSD:shipUSD,productCostUSD:PRODUCT.productCostUSD,profitUSD:PRODUCT.profitUSD,variant:{style:colorSelect.value,size:sizeSelect.value,weightGrams:current[1]}}}
-countrySelect.addEventListener("change",()=>{try{api.setCountry(countrySelect.value)}catch(e){}updatePrice()});colorSelect.addEventListener("change",updatePrice);sizeSelect.addEventListener("change",updatePrice);
+countrySelect.addEventListener("change",()=>{try{api.setCountry(countrySelect.value)}catch(e){}updatePrice()});colorSelect.addEventListener("change",()=>{sizeSelect.disabled=!colorSelect.value;sizeSelect.value="";updatePrice()});sizeSelect.addEventListener("change",updatePrice);
 document.getElementById("increaseQty").addEventListener("click",()=>{quantity=Math.min(99,quantity+1);qtyEl.textContent=quantity});document.getElementById("decreaseQty").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);qtyEl.textContent=quantity});
 addBtn.addEventListener("click",()=>{if(unitUSD===null)return;try{api.add(item());alert("Product added to your cart.")}catch(e){alert(e.message||"Unable to add this product.")}});
 buyBtn.addEventListener("click",()=>{if(unitUSD===null)return;try{api.buyNow(item())}catch(e){alert(e.message||"Unable to continue to checkout.")}});
