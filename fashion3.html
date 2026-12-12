@@ -142,7 +142,9 @@ function updatePrice(){
   unavailable("Shipping is not currently available for this variant and destination. Please select another listed destination.");
   return;
  }
- const base=PRODUCT.productCostUSD+PRODUCT.relabelingUSD+shipUSD+PRODUCT.profitUSD;
+ const dkAdditional=selectedCode==="DK"?{shippingFee:9.54,customsDuty:0.58,customsClearance:0.80}:null;
+ const additionalUSD=dkAdditional?dkAdditional.shippingFee+dkAdditional.customsDuty+dkAdditional.customsClearance:0;
+ const base=PRODUCT.productCostUSD+PRODUCT.relabelingUSD+shipUSD+additionalUSD+PRODUCT.profitUSD;
  const total=Number((Math.ceil(base-0.99)+0.99).toFixed(2));
  const converted=api.convertUSD(total,c.currency);
  if(converted===null){
@@ -210,7 +212,8 @@ function updatePrice(){
   const info=details[selectedCode];
   const customs="DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).";
   const special=selectedCode==="BZ"?" Important: CJ states it will not accept disputes for shipments to Belize due to limited international transportation.":selectedCode==="BM"?" Recipient phone number must be 6–32 digits, symbols or spaces.":selectedCode==="BA"?" Recipient postcode is required.":selectedCode==="BG"?" Recipient phone number and IOSS number are required by CJ for this shipping method.":selectedCode==="CR"?" Recipient postcode is required for this shipping method.":"";
-  shipEl.textContent="Shipping included via "+info[0]+". Shipping: $"+shipUSD.toFixed(2)+" USD. Variant weight: "+current[1]+" g. Estimated delivery: "+info[1]+". "+customs+special;
+  const dkBreakdown=selectedCode==="DK"?" Additional charges: Shipping Fee $9.54 + Customs Duty $0.58 + Customs Clearance Fee $0.80 (total additional charge $10.92 USD).":"";
+  shipEl.textContent="Shipping included via "+info[0]+". Shipping: $"+shipUSD.toFixed(2)+" USD. Variant weight: "+current[1]+" g. Estimated delivery: "+info[1]+". "+customs+special+dkBreakdown;
  }
  addBtn.disabled=buyBtn.disabled=false;
 }
@@ -229,7 +232,7 @@ function populateCountries(){
  try{api.setCountry("")}catch(e){}
  updatePrice();
 }
-function item(){return {id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name+" — "+colorSelect.value+" — "+sizeSelect.value,sku:current[0],image:PRODUCT.image,quantity,country:selectedCode,countryName:api.COUNTRIES[selectedCode]?.name||"",currency:selectedCurrency,unitPriceUSD:unitUSD,unitPriceLocal:unitLocal,shippingCostUSD:shipUSD,productCostUSD:PRODUCT.productCostUSD,profitUSD:PRODUCT.profitUSD,variant:{style:colorSelect.value,size:sizeSelect.value,weightGrams:current[1]}}}
+function item(){return {id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name+" — "+colorSelect.value+" — "+sizeSelect.value,sku:current[0],image:PRODUCT.image,quantity,country:selectedCode,countryName:api.COUNTRIES[selectedCode]?.name||"",currency:selectedCurrency,unitPriceUSD:unitUSD,unitPriceLocal:unitLocal,shippingCostUSD:shipUSD+(selectedCode==="DK"?10.92:0),additionalShippingFeeUSD:selectedCode==="DK"?9.54:0,customsDutyUSD:selectedCode==="DK"?0.58:0,customsClearanceFeeUSD:selectedCode==="DK"?0.80:0,productCostUSD:PRODUCT.productCostUSD,profitUSD:PRODUCT.profitUSD,variant:{style:colorSelect.value,size:sizeSelect.value,weightGrams:current[1]}}}
 countrySelect.addEventListener("change",()=>{try{api.setCountry(countrySelect.value)}catch(e){}updatePrice()});colorSelect.addEventListener("change",()=>{sizeSelect.disabled=!colorSelect.value;sizeSelect.value="";updatePrice()});sizeSelect.addEventListener("change",updatePrice);
 document.getElementById("increaseQty").addEventListener("click",()=>{quantity=Math.min(99,quantity+1);qtyEl.textContent=quantity});document.getElementById("decreaseQty").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);qtyEl.textContent=quantity});
 addBtn.addEventListener("click",()=>{if(unitUSD===null)return;try{api.add(item());alert("Product added to your cart.")}catch(e){alert(e.message||"Unable to add this product.")}});
