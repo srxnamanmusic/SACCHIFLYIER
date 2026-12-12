@@ -106,6 +106,7 @@ TKPA715:{M:["CJYH149565213MN",320,8.39],L:["CJYH149565214NM",340,8.69],XL:["CJYH
 TKPA716:{M:["CJYH149565217QJ",320,8.39],L:["CJYH149565218RI",340,8.69],XL:["CJYH149565219SH",360,8.98],"2XL":["CJYH149565220TG",380,9.28]}
 };
 const shippingRates={
+DE:{320:9.43,340:9.66,360:9.90,380:10.14,394:10.30,414:10.54},
 GE:{320:7.46,340:7.79,360:8.12,380:8.47,394:8.70,414:9.04},
 GM:{320:13.24,340:13.99,360:14.72,380:15.47,394:16,414:16.75},
 GA:{320:12.16,340:12.76,360:13.36,380:13.95,394:14.38,414:14.97},
@@ -163,6 +164,7 @@ function updatePrice(){
  unitLocal=Number(converted.toFixed(2));
  priceEl.textContent=api.formatMoney(unitLocal,selectedCurrency);
  const details={
+DE:["CJPacket Euro Ordinary","12–18 days"],
 GE:["CJPacket Liquid Line","20–60 days"],
 GM:["CJPacket Liquid Line","20–60 days"],
 GA:["CJPacket Liquid Line","20–60 days"],
