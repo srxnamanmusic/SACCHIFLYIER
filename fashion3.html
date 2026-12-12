@@ -128,6 +128,7 @@ IR:{320:10.27,340:10.83,360:11.39,380:11.95,394:12.34,414:12.91},
 IQ:{320:13.69,340:14.41,360:15.14,380:15.86,394:16.38,414:17.11},
 IE:{320:12.52,340:12.95,360:13.40,380:13.85,394:14.16,414:14.61},
 IM:{320:9.76,340:9.98,360:10.21,380:10.44,394:10.58,414:10.81},
+IL:{320:7.76,340:8.01,360:8.26,380:8.51,394:8.69,414:8.94},
 GM:{320:13.24,340:13.99,360:14.72,380:15.47,394:16,414:16.75},
 GA:{320:12.16,340:12.76,360:13.36,380:13.95,394:14.38,414:14.97},
 FR:{320:9.20,340:9.52,360:9.81,380:10.12,394:10.34,414:10.65},
@@ -206,6 +207,7 @@ IR:["CJPacket Liquid Line","20–60 days"],
 IQ:["PostNL","15–45 days"],
 IE:["CJPacket Eub","12–50 days"],
 IM:["CJPacket Liquid Line","7–11 days"],
+IL:["CJPacket Eub","12–50 days"],
 GM:["CJPacket Liquid Line","20–60 days"],
 GA:["CJPacket Liquid Line","20–60 days"],
 FR:["CJPacket Eub","12–50 days"],
@@ -277,7 +279,7 @@ ET:["CJPacket Liquid Line","20–60 days"],
  }else{
   const info=details[selectedCode];
   const customs="DDU customs clearance: if inspected, the buyer pays applicable duties and taxes (CJ inspection rate below 10%).";
-  const special=selectedCode==="BZ"?" Important: CJ states it will not accept disputes for shipments to Belize due to limited international transportation.":selectedCode==="IQ"?" Recipient phone number must be 6–32 digits, symbols or spaces.":selectedCode==="BM"?" Recipient phone number must be 6–32 digits, symbols or spaces.":selectedCode==="BA"?" Recipient postcode is required.":selectedCode==="BG"?" Recipient phone number and IOSS number are required by CJ for this shipping method.":selectedCode==="CR"?" Recipient postcode is required for this shipping method.":selectedCode==="GW"?" CJ requires a recipient phone number (6–32 digits). Important: CJ states it will not accept disputes for shipments to Guinea-Bissau due to limited international transportation.":"";
+  const special=selectedCode==="BZ"?" Important: CJ states it will not accept disputes for shipments to Belize due to limited international transportation.":selectedCode==="IL"?" CJ requires an Israeli phone number in an accepted +972/972/00972 or 05 format, plus an email address and postcode. Some Israeli mobile/landline prefixes may not receive pickup SMS notifications.":selectedCode==="IQ"?" Recipient phone number must be 6–32 digits, symbols or spaces.":selectedCode==="BM"?" Recipient phone number must be 6–32 digits, symbols or spaces.":selectedCode==="BA"?" Recipient postcode is required.":selectedCode==="BG"?" Recipient phone number and IOSS number are required by CJ for this shipping method.":selectedCode==="CR"?" Recipient postcode is required for this shipping method.":selectedCode==="GW"?" CJ requires a recipient phone number (6–32 digits). Important: CJ states it will not accept disputes for shipments to Guinea-Bissau due to limited international transportation.":"";
   const dkBreakdown=selectedCode==="DK"?" Additional charges: Shipping Fee $9.54 + Customs Duty $0.58 + Customs Clearance Fee $0.80 (total additional charge $10.92 USD).":"";
   shipEl.textContent="Shipping included via "+info[0]+". Shipping: $"+shipUSD.toFixed(2)+" USD. Variant weight: "+current[1]+" g. Estimated delivery: "+info[1]+". "+customs+special+dkBreakdown;
  }
