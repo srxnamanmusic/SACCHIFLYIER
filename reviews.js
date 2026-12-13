@@ -14,11 +14,13 @@
 
   const PRODUCT_IDS = Object.keys(PRODUCTS);
 
-  // Safely display customer-submitted text.
+  // Safely create HTML elements.
   function createElement(tag, className, text) {
     const element = document.createElement(tag);
+
     if (className) element.className = className;
     if (text !== undefined) element.textContent = text;
+
     return element;
   }
 
@@ -32,19 +34,26 @@
 
     if (!container) {
       container = createElement("div", "sf-review-grid");
+
       const empty = root.querySelector(".sf-review-empty");
+
       if (empty) {
         empty.insertAdjacentElement("beforebegin", container);
       } else {
         const summary = root.querySelector(".sf-review-summary");
-        if (summary) summary.insertAdjacentElement("afterend", container);
-        else root.appendChild(container);
+
+        if (summary) {
+          summary.insertAdjacentElement("afterend", container);
+        } else {
+          root.appendChild(container);
+        }
       }
     }
 
     return container;
   }
 
+  // Update product review summary.
   function updateSummary(root, reviews) {
     const score = root.querySelector(".sf-review-score");
     const stars = root.querySelector(".sf-review-stars");
@@ -60,18 +69,29 @@
       return;
     }
 
-    const average = reviews.reduce(
-      (sum, review) => sum + Number(review.rating || 0), 0
-    ) / reviews.length;
+    const average = reviews.reduce(function (sum, review) {
+      return sum + Number(review.rating || 0);
+    }, 0) / reviews.length;
+
+    const rounded = Math.round(average);
 
     score.textContent = average.toFixed(1);
-    stars.textContent = "★".repeat(Math.round(average)) +
-      "☆".repeat(5 - Math.round(average));
-    stars.setAttribute("aria-label", average.toFixed(1) + " out of 5 stars");
-    count.textContent = reviews.length +
-      (reviews.length === 1 ? " customer review" : " customer reviews");
+    stars.textContent =
+      "★".repeat(rounded) + "☆".repeat(5 - rounded);
+
+    stars.setAttribute(
+      "aria-label",
+      average.toFixed(1) + " out of 5 stars"
+    );
+
+    count.textContent =
+      reviews.length +
+      (reviews.length === 1
+        ? " customer review"
+        : " customer reviews");
   }
 
+  // Display customer reviews.
   function renderReviews(root, reviews, showProduct) {
     const container = getReviewContainer(root);
     const empty = root.querySelector(".sf-review-empty");
@@ -79,7 +99,11 @@
     container.replaceChildren();
 
     if (!reviews.length) {
-      if (empty) empty.hidden = false;
+      if (empty) {
+        empty.hidden = false;
+        empty.textContent = "No customer reviews yet.";
+      }
+
       updateSummary(root, []);
       return;
     }
@@ -90,19 +114,28 @@
       const card = createElement("article", "sf-review-card");
 
       const top = createElement("div", "sf-review-card-top");
+
       const customer = createElement(
         "strong",
         "sf-review-customer",
         review.customer_name || "Customer"
       );
 
-      const rating = Math.min(5, Math.max(0, Number(review.rating) || 0));
+      const rating = Math.min(
+        5,
+        Math.max(0, Number(review.rating) || 0)
+      );
+
       const ratingStars = createElement(
         "span",
         "sf-review-card-stars",
         "★".repeat(rating) + "☆".repeat(5 - rating)
       );
-      ratingStars.setAttribute("aria-label", rating + " out of 5 stars");
+
+      ratingStars.setAttribute(
+        "aria-label",
+        rating + " out of 5 stars"
+      );
 
       top.append(customer, ratingStars);
       card.appendChild(top);
@@ -123,6 +156,7 @@
 
       if (review.created_at) {
         const date = new Date(review.created_at);
+
         if (!Number.isNaN(date.getTime())) {
           card.appendChild(createElement(
             "time",
@@ -142,24 +176,59 @@
     updateSummary(root, reviews);
   }
 
+  // Fetch reviews from the backend.
   async function fetchProductReviews(productId) {
-    const response = await fetch(
-      API_BASE + "/api/reviews/" + encodeURIComponent(productId)
-    );
+    const controller = new AbortController();
 
-    if (!response.ok) {
-      throw new Error("Could not load reviews for " + productId);
+    const timeout = setTimeout(function () {
+      controller.abort();
+    }, 20000);
+
+    try {
+      const response = await fetch(
+        API_BASE + "/api/reviews/" +
+        encodeURIComponent(productId),
+        {
+          method: "GET",
+          headers: {
+            "Accept": "application/json"
+          },
+          signal: controller.signal
+        }
+      );
+
+      let result;
+
+      try {
+        result = await response.json();
+      } catch (error) {
+        throw new Error("The reviews server returned an invalid response.");
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          result.message || "Unable to load customer reviews."
+        );
+      }
+
+      if (
+        !result ||
+        result.success !== true ||
+        !Array.isArray(result.reviews)
+      ) {
+        throw new Error(
+          "The reviews server returned an unexpected response format."
+        );
+      }
+
+      return result.reviews;
+
+    } finally {
+      clearTimeout(timeout);
     }
-
-    const result = await response.json();
-
-    if (!result.success || !Array.isArray(result.reviews)) {
-      throw new Error("Invalid review response for " + productId);
-    }
-
-    return result.reviews;
   }
 
+  // Load reviews for a product or the homepage.
   async function loadReviews(root, productId, isHomepage) {
     const container = getReviewContainer(root);
     const empty = root.querySelector(".sf-review-empty");
@@ -169,18 +238,25 @@
       empty.textContent = "Loading customer reviews...";
     }
 
+    container.replaceChildren();
+
     try {
       let reviews = [];
 
       if (isHomepage) {
         const results = await Promise.all(
-          PRODUCT_IDS.map(fetchProductReviews)
+          PRODUCT_IDS.map(function (id) {
+            return fetchProductReviews(id);
+          })
         );
+
         reviews = results.flat();
+
         reviews.sort(function (a, b) {
           return new Date(b.created_at || 0) -
             new Date(a.created_at || 0);
         });
+
       } else {
         reviews = await fetchProductReviews(productId);
       }
@@ -188,162 +264,268 @@
       renderReviews(root, reviews, isHomepage);
 
     } catch (error) {
-      console.error("Sacchi Flyier reviews:", error);
+      console.error(
+        "Sacchi Flyier reviews loading error:",
+        error
+      );
 
       container.replaceChildren();
 
       if (empty) {
         empty.hidden = false;
-        empty.textContent =
-          "Customer reviews are temporarily unavailable. Please try again later.";
+
+        if (error.name === "AbortError") {
+          empty.textContent =
+            "The reviews server is taking too long to respond. Please try again.";
+        } else {
+          empty.textContent =
+            "Customer reviews are temporarily unavailable. Please try again later.";
+        }
       }
     }
   }
 
-  // Clickable five-star rating picker.
-  document.querySelectorAll("[data-rating-picker]").forEach(function (picker) {
-    picker.querySelectorAll(".sf-star").forEach(function (star) {
-      star.addEventListener("click", function () {
-        const rating = Number(star.dataset.value);
-        const input = document.getElementById(
-          picker.dataset.ratingPicker
+  // Initialize all review functionality after HTML is ready.
+  function initializeReviews() {
+
+    // Prevent initialization from being missed if this script
+    // loads before the Product 3 HTML elements.
+    document.querySelectorAll("[data-rating-picker]").forEach(
+      function (picker) {
+
+        picker.querySelectorAll(".sf-star").forEach(
+          function (star) {
+
+            star.addEventListener("click", function () {
+              const rating = Number(star.dataset.value);
+
+              const input = document.getElementById(
+                picker.dataset.ratingPicker
+              );
+
+              if (input) {
+                input.value = String(rating);
+              }
+
+              picker.querySelectorAll(".sf-star").forEach(
+                function (item) {
+                  const value = Number(item.dataset.value);
+
+                  item.classList.toggle(
+                    "is-selected",
+                    value <= rating
+                  );
+
+                  item.setAttribute(
+                    "aria-checked",
+                    value === rating ? "true" : "false"
+                  );
+                }
+              );
+
+              const label = picker.querySelector(".sf-star-label");
+
+              if (label) {
+                label.textContent =
+                  rating + " out of 5 stars";
+              }
+            });
+
+          }
         );
-
-        if (input) input.value = String(rating);
-
-        picker.querySelectorAll(".sf-star").forEach(function (item) {
-          const value = Number(item.dataset.value);
-          item.classList.toggle("is-selected", value <= rating);
-          item.setAttribute(
-            "aria-checked",
-            value === rating ? "true" : "false"
-          );
-        });
-
-        const label = picker.querySelector(".sf-star-label");
-        if (label) label.textContent = rating + " out of 5 stars";
-      });
-    });
-  });
-
-  // Load reviews and handle submissions.
-  document.querySelectorAll("[data-sf-review-form]").forEach(function (form) {
-    const root = getReviewRoot(form);
-    const productId = (form.dataset.product || "").trim().toLowerCase();
-    const isHomepage =
-      form.dataset.reviewMode === "all" ||
-      productId === "sacchi flyier homepage";
-
-    if (root) {
-      loadReviews(root, productId, isHomepage);
-    }
-
-    form.addEventListener("submit", async function (event) {
-      event.preventDefault();
-
-      const ratingInput = form.querySelector('input[name="rating"]');
-      const picker = form.querySelector("[data-rating-picker]");
-      const status = form.querySelector("[data-sf-review-status]");
-      const submitButton = form.querySelector('button[type="submit"]');
-
-      if (!ratingInput || !ratingInput.value) {
-        const label = picker && picker.querySelector(".sf-star-label");
-        if (label) label.textContent = "Please select a star rating.";
-        return;
       }
+    );
 
-      if (!form.reportValidity()) return;
+    // Load reviews and handle review submissions.
+    document.querySelectorAll("[data-sf-review-form]").forEach(
+      function (form) {
 
-      const customerName = form.querySelector(
-        '[name="customerName"]'
-      )?.value.trim();
+        const root = getReviewRoot(form);
 
-      const customerEmail = form.querySelector(
-        '[name="customerEmail"]'
-      )?.value.trim();
+        const productId = (
+          form.dataset.product || ""
+        ).trim().toLowerCase();
 
-      const reviewText = form.querySelector(
-        '[name="reviewText"]'
-      )?.value.trim();
+        const isHomepage =
+          form.dataset.reviewMode === "all" ||
+          productId === "sacchi flyier homepage";
 
-      if (!isHomepage && !PRODUCTS[productId]) {
-        if (status) {
-          status.textContent = "This product review form has an invalid product ID.";
-        }
-        return;
-      }
-
-      if (isHomepage) {
-        if (status) {
-          status.textContent =
-            "Please submit your review from the product page you purchased.";
-        }
-        return;
-      }
-
-      const payload = {
-        product_id: productId,
-        customer_name: customerName,
-        customer_email: customerEmail,
-        rating: Number(ratingInput.value),
-        review_text: reviewText
-      };
-
-      if (submitButton) submitButton.disabled = true;
-      if (status) status.textContent = "Submitting your review...";
-
-      try {
-        const response = await fetch(API_BASE + "/api/reviews", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-          throw new Error(
-            result.message || "Your review could not be submitted."
+        if (root) {
+          loadReviews(root, productId, isHomepage);
+        } else {
+          console.error(
+            "Sacchi Flyier: Review container was not found."
           );
         }
 
-        form.reset();
+        form.addEventListener("submit", async function (event) {
+          event.preventDefault();
 
-        if (ratingInput) ratingInput.value = "";
+          const ratingInput = form.querySelector(
+            'input[name="rating"]'
+          );
 
-        if (picker) {
-          picker.querySelectorAll(".sf-star").forEach(function (star) {
-            star.classList.remove("is-selected");
-            star.setAttribute("aria-checked", "false");
-          });
+          const picker = form.querySelector(
+            "[data-rating-picker]"
+          );
 
-          const label = picker.querySelector(".sf-star-label");
-          if (label) label.textContent = "Select a rating";
-        }
+          const status = form.querySelector(
+            "[data-sf-review-status]"
+          );
 
-        if (status) {
-          status.textContent =
-            "Thank you! Your review was submitted and is awaiting moderation.";
-        }
+          const submitButton = form.querySelector(
+            'button[type="submit"]'
+          );
 
-      } catch (error) {
-        console.error("Sacchi Flyier review submission:", error);
+          if (!ratingInput || !ratingInput.value) {
+            const label = picker &&
+              picker.querySelector(".sf-star-label");
 
-        if (status) {
-          status.textContent =
-            error.message || "Unable to submit your review. Please try again.";
-        }
+            if (label) {
+              label.textContent =
+                "Please select a star rating.";
+            }
 
-      } finally {
-        if (submitButton) submitButton.disabled = false;
+            return;
+          }
+
+          if (!form.reportValidity()) return;
+
+          const customerName = form.querySelector(
+            '[name="customerName"]'
+          )?.value.trim();
+
+          const customerEmail = form.querySelector(
+            '[name="customerEmail"]'
+          )?.value.trim();
+
+          const reviewText = form.querySelector(
+            '[name="reviewText"]'
+          )?.value.trim();
+
+          if (!isHomepage && !PRODUCTS[productId]) {
+            if (status) {
+              status.textContent =
+                "This product review form has an invalid product ID.";
+            }
+
+            return;
+          }
+
+          if (isHomepage) {
+            if (status) {
+              status.textContent =
+                "Please submit your review from the product page you purchased.";
+            }
+
+            return;
+          }
+
+          const payload = {
+            product_id: productId,
+            customer_name: customerName,
+            customer_email: customerEmail,
+            rating: Number(ratingInput.value),
+            review_text: reviewText
+          };
+
+          if (submitButton) {
+            submitButton.disabled = true;
+          }
+
+          if (status) {
+            status.textContent = "Submitting your review...";
+          }
+
+          try {
+            const response = await fetch(
+              API_BASE + "/api/reviews",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Accept": "application/json"
+                },
+                body: JSON.stringify(payload)
+              }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+              throw new Error(
+                result.message ||
+                "Your review could not be submitted."
+              );
+            }
+
+            form.reset();
+
+            if (ratingInput) {
+              ratingInput.value = "";
+            }
+
+            if (picker) {
+              picker.querySelectorAll(".sf-star").forEach(
+                function (star) {
+                  star.classList.remove("is-selected");
+                  star.setAttribute(
+                    "aria-checked",
+                    "false"
+                  );
+                }
+              );
+
+              const label = picker.querySelector(
+                ".sf-star-label"
+              );
+
+              if (label) {
+                label.textContent = "Select a rating";
+              }
+            }
+
+            if (status) {
+              status.textContent =
+                "Thank you! Your review was submitted and is awaiting moderation.";
+            }
+
+          } catch (error) {
+            console.error(
+              "Sacchi Flyier review submission:",
+              error
+            );
+
+            if (status) {
+              status.textContent =
+                error.message ||
+                "Unable to submit your review. Please try again.";
+            }
+
+          } finally {
+            if (submitButton) {
+              submitButton.disabled = false;
+            }
+          }
+        });
       }
-    });
-  });
+    );
+  }
 
-  // Add review-card styling without changing reviews.css.
+  // IMPORTANT: Wait until the page HTML has loaded.
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initializeReviews,
+      { once: true }
+    );
+  } else {
+    initializeReviews();
+  }
+
+  // Review card styling.
   const reviewStyles = document.createElement("style");
+
   reviewStyles.textContent = `
     .sf-review-card {
       background: #111;
@@ -351,6 +533,7 @@
       padding: 22px;
       min-width: 0;
     }
+
     .sf-review-card-top {
       display: flex;
       justify-content: space-between;
@@ -358,19 +541,23 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+
     .sf-review-customer {
       color: #fff;
       font-size: 14px;
     }
+
     .sf-review-card-stars {
       color: #f5c542;
       letter-spacing: 2px;
     }
+
     .sf-review-product {
       color: #999;
       font-size: 11px;
       margin: 12px 0 0;
     }
+
     .sf-review-card-text {
       color: #ddd;
       font-size: 14px;
@@ -378,18 +565,22 @@
       overflow-wrap: anywhere;
       margin: 14px 0;
     }
+
     .sf-review-date {
       color: #888;
       font-size: 11px;
     }
+
     .sf-review-empty[hidden] {
       display: none !important;
     }
+
     .sf-review-form button:disabled {
       opacity: .6;
       cursor: wait;
     }
   `;
+
   document.head.appendChild(reviewStyles);
 
 })();
