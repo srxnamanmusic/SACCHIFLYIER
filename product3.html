@@ -87,12 +87,12 @@ footer{border-top:1px solid #222;text-align:center;padding:25px 15px;color:#777;
     <div class="sf-review-summary"><div class="sf-review-score">—</div><div><div class="sf-review-stars" aria-label="No ratings yet">☆☆☆☆☆</div><div class="sf-review-count">No ratings yet for this product</div></div></div>
     <div class="sf-review-empty"><strong>No reviews published yet.</strong>Be the first customer to share a genuine review. Reviews are checked before publication.</div>
     <div class="sf-review-form-wrap"><h3>Write a Review</h3><p>Send your rating and feedback to our team. We may contact you to confirm your order before publishing it.</p>
-      <form class="sf-review-form" data-sf-review-form data-product="Product 3">
+      <form class="sf-review-form" data-sf-review-form data-product="product3">
         <div><label for="sf-name-3">Your name</label><input id="sf-name-3" name="customerName" autocomplete="name" maxlength="80" required></div>
         <div><label for="sf-email-3">Email address</label><input id="sf-email-3" name="customerEmail" type="email" autocomplete="email" required></div>
         <div class="sf-full"><label for="sf-rating-3">Your rating</label><input type="hidden" id="sf-rating-3" name="rating" value=""><div class="sf-star-picker" role="radiogroup" aria-label="Choose a rating" data-rating-picker="sf-rating-3"><button type="button" class="sf-star" data-value="1" aria-label="1 star">★</button><button type="button" class="sf-star" data-value="2" aria-label="2 stars">★</button><button type="button" class="sf-star" data-value="3" aria-label="3 stars">★</button><button type="button" class="sf-star" data-value="4" aria-label="4 stars">★</button><button type="button" class="sf-star" data-value="5" aria-label="5 stars">★</button><span class="sf-star-label">Select a rating</span></div></div>
         <div class="sf-full"><label for="sf-text-3">Your review</label><textarea id="sf-text-3" name="reviewText" minlength="10" maxlength="1500" placeholder="Tell us about your experience..." required></textarea></div>
-        <div class="sf-full"><button type="submit">SUBMIT REVIEW</button><p class="sf-review-note" data-sf-review-status>Submitting opens your email app so you can send your review to Sacchi Flyier. Reviews are not published automatically.</p></div>
+        <div class="sf-full"><button type="submit">SUBMIT REVIEW</button><p class="sf-review-note" data-sf-review-status>Your review will be submitted for moderation before publication.</p></div>
       </form>
     </div>
   </div>
@@ -375,667 +375,531 @@ const shippingRates = {
         "Zambia": 10.03,
         "Zimbabwe": 10.23
     };
+
+  
 const api=window.SacchiCart;
 const countrySelect=document.getElementById("countrySelect");
 const productPrice=document.getElementById("productPrice");
 const shippingMessage=document.getElementById("shippingMessage");
 const priceWrap=document.getElementById("priceDisplay");
 const quantityElement=document.getElementById("quantityNumber");
-let quantity=1,selectedCountry="",selectedCurrency="USD",unitPriceUSD=null,unitPriceLocal=null,shippingCountryName="";
-function currentVariant(){return VARIANTS[selectedColor] || null;}
-function currentProductCost(){const v=currentVariant();return v?v.productCostUSD:null;}
-function currentShippingUSD(){const v=currentVariant();if(!v)return null;return shippingCountryName && shippingRates[shippingCountryName]!=null ? Number(shippingRates[shippingCountryName]) : null;}
-function setPriceVisible(visible){if(priceWrap===productPrice)return;if(priceWrap)priceWrap.classList.toggle("visible",visible)}
-function normalizeName(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"")}
-const aliases={"KR":"Korea","KP":"Korea (the Democratic People’s Republic of)","CD":"Congo (the Democratic Republic of the)","CG":"Congo","MD":"Moldova, Republic of","MK":"Macedonia (the former Yugoslav Republic of)","ST":"Sao Tome and Principe","SZ":"Swaziland","TR":"Turkey","CZ":"Czechia","BO":"Bolivia (Plurinational State of)","CI":"Côte d’Ivoire","PS":"Palestine State of","FM":"Micronesia (Federated States of)","VA":"Holy See","RU":"Russian Federation","TW":"Taiwan (Province of China)","TZ":"Tanzania, United Republic of","SY":"Syrian Arab Republic","IR":"Iran (Islamic Republic of)","LA":"Lao People’s Democratic Republic","VE":"Venezuela (Bolivarian Republic of)","BN":"Brunei Darussalam","CV":"Cabo Verde"};
-function resolveShippingName(country){const candidates=[country.name.common,aliases[country.cca2]].filter(Boolean);for(const n of candidates){const key=Object.keys(shippingRates).find(k=>normalizeName(k)===normalizeName(n));if(key)return key}return null}
-function setUnavailable(message){unitPriceUSD=null;unitPriceLocal=null;setPriceVisible(false);productPrice.textContent="Price unavailable";shippingMessage.textContent=message;shippingMessage.classList.add("unavailable")}
-function updateVariantSku(){const v=currentVariant();const skuEl=document.getElementById("productSku");if(skuEl)skuEl.textContent=v?v.sku:"Unavailable";}
-function updatePrice(){
- updateVariantSku();
- if(!isModelAvailable(selectedColor,selectedModel)){unitPriceUSD=null;unitPriceLocal=null;setPriceVisible(false);productPrice.textContent="Select phone model";shippingMessage.textContent="Choose an available phone model to calculate the price.";return;}
- selectedCountry=countrySelect.value;
- unitPriceUSD=null;unitPriceLocal=null;setPriceVisible(false);shippingMessage.classList.remove("unavailable");
- if(!selectedCountry){productPrice.textContent="Select country";shippingMessage.textContent="Select your country to calculate the final price.";return}
- const c=api.COUNTRIES[selectedCountry];if(!c){setUnavailable("Country information is unavailable. Please refresh and try again.");return}
- shippingCountryName=resolveShippingName({name:{common:c.name},cca2:selectedCountry});
- if(!shippingCountryName||shippingRates[shippingCountryName]===null||shippingRates[shippingCountryName]===undefined){setUnavailable("CJ shipping is unavailable for this destination.");return}
- selectedCurrency=c.currency;
- const variant=currentVariant();if(!variant){setUnavailable("This colour and phone model combination is unavailable.");return;}
- const shippingUSD=currentShippingUSD();if(shippingUSD===null){setUnavailable("CJ shipping is unavailable for this destination.");return;}
- const totalUSD=Number((variant.productCostUSD+PRODUCT.relabelCostUSD+shippingUSD+PRODUCT.profitUSD).toFixed(2));
- const ratePrice=api.convertUSD(totalUSD,selectedCurrency);
- if(ratePrice===null){setUnavailable("Reference conversion for "+selectedCurrency+" is unavailable. Please try again later.");return}
- unitPriceUSD=totalUSD;
- unitPriceLocal=ratePrice;
- productPrice.textContent=api.formatMoney(ratePrice,selectedCurrency);
- setPriceVisible(true);
- shippingMessage.textContent="Shipping included. Local price converted from USD using reference exchange rates.";
- updateVariantSku();
+
+let quantity=1,
+selectedCountry="",
+selectedCurrency="USD",
+unitPriceUSD=null,
+unitPriceLocal=null,
+shippingCountryName="";
+
+function currentVariant(){
+    return VARIANTS[selectedColor] || null;
 }
-function populateCountries(){
- countrySelect.innerHTML='<option value="">Select your country</option>';
- Object.entries(api.COUNTRIES).filter(([code,c])=>{
-  if(code==="IN")return false;const key=resolveShippingName({name:{common:c.name},cca2:code});return key!==null&&shippingRates[key]!==null&&shippingRates[key]!==undefined;
- }).sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([code,c])=>{
-  const option=document.createElement("option");option.value=code;option.textContent=c.name+" ("+c.currency+")";countrySelect.appendChild(option);
- });
- countrySelect.value="";
- updatePrice();
+
+function currentProductCost(){
+    const v=currentVariant();
+    return v?v.productCostUSD:null;
 }
-function createProductItem(){
- if(unitPriceUSD===null||unitPriceLocal===null)return null;
- const variant=currentVariant();const item={id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name,sku:variant.sku,image:PRODUCT.image,quantity,country:selectedCountry,countryName:api.COUNTRIES[selectedCountry]?.name||"",currency:selectedCurrency,unitPriceUSD,unitPriceLocal:Number(unitPriceLocal.toFixed(2)),shippingCostUSD:Number(currentShippingUSD()),productCostUSD:variant.productCostUSD,profitUSD:PRODUCT.profitUSD,relabelCostUSD:PRODUCT.relabelCostUSD};
- if(selectedColor)item.color=selectedColor;
- item.model=selectedModel;
- return item;
+
+function currentShippingUSD(){
+    const v=currentVariant();
+    if(!v)return null;
+    return shippingCountryName && shippingRates[shippingCountryName]!=null
+        ? Number(shippingRates[shippingCountryName])
+        : null;
 }
-function validateSelection(){
- if(!selectedCountry){alert("Please select your shipping country first.");return false}
- if(unitPriceUSD===null||unitPriceLocal===null){alert("Shipping or currency conversion is unavailable for this destination.");return false}
- if(!isModelAvailable(selectedColor,selectedModel)){alert("Please select an available phone model.");modelSelect.focus();return false;}
- return true;
+
+function setPriceVisible(visible){
+    if(priceWrap===productPrice)return;
+    if(priceWrap)priceWrap.classList.toggle("visible",visible);
 }
-function addToCart(){if(!validateSelection())return;try{api.add(createProductItem());alert("Product added to your cart.");}catch(e){alert(e.message||"Unable to add this product.");}}
-function buyNow(){if(!validateSelection())return;try{api.buyNow(createProductItem());}catch(e){alert(e.message||"Unable to continue to checkout.");}}
-document.getElementById("increaseQuantity").addEventListener("click",()=>{quantity=Math.min(99,quantity+1);quantityElement.textContent=quantity});
-document.getElementById("decreaseQuantity").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);quantityElement.textContent=quantity});
-document.getElementById("addToCart").addEventListener("click",addToCart);
-document.getElementById("buyNow").addEventListener("click",buyNow);
 
-// Product colour and phone-model availability
-    const modelSelect = document.getElementById("modelSelect");
-    const modelMessage = document.getElementById("modelMessage");
-    const colorButtons = Array.from(
-        document.querySelectorAll(".color-button")
-    );
+function normalizeName(s){
+    return String(s||"")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g,"")
+        .toLowerCase()
+        .replace(/&/g,"and")
+        .replace(/[^a-z0-9]/g,"");
+}
 
-    const modelsBySeries = {
-        "iPhone 12": ["iPhone 12","iPhone 12 Pro","iPhone 12 Pro Max"],
-        "iPhone 13": ["iPhone 13","iPhone 13 Pro","iPhone 13 Pro Max"],
-        "iPhone 14": ["iPhone 14","iPhone 14 Pro","iPhone 14 Pro Max"],
-        "iPhone 15": ["iPhone 15","iPhone 15 Pro","iPhone 15 Pro Max"],
-        "iPhone 16": [
-            "iPhone 16",
-            "iPhone 16 Plus",
-            "iPhone 16 Pro",
-            "iPhone 16 Pro Max"
-        ],
-        "iPhone 17": ["iPhone 17","iPhone 17 Pro","iPhone 17 Pro Max"]
-    };
-
-    const availableColors = ["Black","Black Set","Blue","Grey","Pink","White"];
-
-    let selectedColor = "Black";
-    let selectedModel = "";
-
-    function isModelAvailable(color, model) {
-        if (!availableColors.includes(color) || !model) {
-            return false;
-        }
-
-        const modelExists = Object.values(modelsBySeries)
-            .some(models => models.includes(model));
-
-        if (!modelExists) return false;
-
-        // Black Set is only available for iPhone 15 Pro Max.
-        if (color === "Black Set") return model === "iPhone 15 Pro Max";
-        // White is unavailable for the iPhone 12 series.
-        if (color === "White" && model.startsWith("iPhone 12")) return false;
-        return true;
-    }
-
-    function populateModels() {
-        const previousModel = selectedModel;
-
-        modelSelect.innerHTML =
-            '<option value="">Select phone model</option>';
-
-        Object.entries(modelsBySeries).forEach(([series, models]) => {
-            const group = document.createElement("optgroup");
-            group.label = series + " series";
-
-            models.forEach(model => {
-                const option = document.createElement("option");
-                option.value = model;
-
-                const available = isModelAvailable(
-                    selectedColor,
-                    model
-                );
-
-                option.textContent = model +
-                    (available ? " — Available" : " — Unavailable");
-
-                option.disabled = !available;
-                group.appendChild(option);
-            });
-
-            modelSelect.appendChild(group);
-        });
-
-        if (isModelAvailable(selectedColor, previousModel)) {
-            modelSelect.value = previousModel;
-            selectedModel = previousModel;
-        } else {
-            modelSelect.value = "";
-            selectedModel = "";
-        }
-
-        modelMessage.classList.remove("unavailable");
-
-        if (selectedColor === "White") {
-            modelMessage.textContent = "White is available for listed iPhone 13–17 models. iPhone 12 models are unavailable in White.";
-        } else if (selectedColor === "Black Set") {
-            modelMessage.textContent = "Black Set is available only for iPhone 15 Pro Max.";
-        } else {
-            modelMessage.textContent =
-                selectedColor +
-                " is available for the listed iPhone 12–17 models."
-        }
-    }
-
-    function chooseColor(color) {
-        if (!availableColors.includes(color)) return;
-
-        selectedColor = color;
-
-        colorButtons.forEach(button => {
-            const active = button.dataset.color === color;
-            button.classList.toggle("active", active);
-            button.setAttribute("aria-pressed", String(active));
-        });
-
-        populateModels();
-        updatePrice();
-    }
-
-    colorButtons.forEach(button => {
-        button.addEventListener("click", () => {
-            chooseColor(button.dataset.color);
-        });
-    });
-
-    modelSelect.addEventListener("change", () => {
-        selectedModel = modelSelect.value;
-        updatePrice();
-
-        if (
-            selectedModel &&
-            !isModelAvailable(selectedColor, selectedModel)
-        ) {
-            modelSelect.value = "";
-            selectedModel = "";
-            modelMessage.textContent =
-                "That model is unavailable in " + selectedColor + ".";
-            modelMessage.classList.add("unavailable");
-        }
-    });
-
-    
-countrySelect.addEventListener("change",()=>{try{api.setCountry(countrySelect.value)}catch(e){}updatePrice()});
-    populateModels();
-(async()=>{await api.refreshCurrencyData();populateCountries();})();
-</script>
-<script src="cart.js"></script>
-<script src="reviews.js"></script>
-<script>
-"use strict";
-const PRODUCT={id:"product3",name:"E-ink Screen Phone Case",sku:"",image:"product3-main.jpg",profitUSD:20};
-const VARIANTS={
- "Black Set":{sku:"CJJT196419841OL",productCostUSD:26.79},
- "Black":{sku:"CJJT196419803CX",productCostUSD:26.20},
- "Blue":{sku:"CJJT196419832FU",productCostUSD:26.20},
- "Grey":{sku:"CJJT196419809IR",productCostUSD:26.20},
- "Pink":{sku:"CJJT196419865MN",productCostUSD:26.20},
- "White":{sku:"CJJT196419815OL",productCostUSD:26.20}
+const aliases={
+    "KR":"Korea",
+    "KP":"Korea (the Democratic People’s Republic of)",
+    "CD":"Congo (the Democratic Republic of the)",
+    "CG":"Congo",
+    "MD":"Moldova, Republic of",
+    "MK":"Macedonia (the former Yugoslav Republic of)",
+    "ST":"Sao Tome and Principe",
+    "SZ":"Swaziland",
+    "TR":"Turkey",
+    "CZ":"Czechia",
+    "BO":"Bolivia (Plurinational State of)",
+    "CI":"Côte d’Ivoire",
+    "PS":"Palestine State of",
+    "FM":"Micronesia (Federated States of)",
+    "VA":"Holy See",
+    "RU":"Russian Federation",
+    "TW":"Taiwan (Province of China)",
+    "TZ":"Tanzania, United Republic of",
+    "SY":"Syrian Arab Republic",
+    "IR":"Iran (Islamic Republic of)",
+    "LA":"Lao People’s Democratic Republic",
+    "VE":"Venezuela (Bolivarian Republic of)",
+    "BN":"Brunei Darussalam",
+    "CV":"Cabo Verde"
 };
-const shippingRates = {
-        "Afghanistan": 131.16,
-        "Albania": 8.69,
-        "Algeria": 9.57,
-        "American Samoa": 85.41,
-        "Andorra": 9.35,
-        "Angola": 10.03,
-        "Anguilla": 21.38,
-        "Antigua and Barbuda": 85.41,
-        "Argentina": 10.99,
-        "Armenia": 11.02,
-        "Aruba": 9.45,
-        "Australia": 7.39,
-        "Austria": 7.69,
-        "Azerbaijan": 8.08,
-        "Bahamas": 85.41,
-        "Bahrain": 13.98,
-        "Bangladesh": 9.03,
-        "Barbados": null,
-        "Belarus": null,
-        "Belgium": 8.54,
-        "Belize": 9.85,
-        "Benin": 10.03,
-        "Bermuda": 9.85,
-        "Bhutan": 85.41,
-        "Bolivia (Plurinational State of)": 10.07,
-        "Bonaire, Sint Eustatius and Saba": null,
-        "Bosnia and Herzegovina": 8.60,
-        "Botswana": 10.03,
-        "Bouvet Island": 11.11,
-        "Brazil": 8.34,
-        "British Indian Ocean Territory": 10.03,
-        "Brunei Darussalam": 7.30,
-        "Bulgaria": 12.39,
-        "Burkina Faso": 10.03,
-        "Burundi": 10.03,
-        "Cabo Verde": 10.03,
-        "Cambodia": 9.87,
-        "Cameroon": 10.03,
-        "Canada": 5.27,
-        "Cayman Islands": 24.52,
-        "Central African Republic": 10.03,
-        "Chad": 85.41,
-        "Chile": 9.32,
-        "China": 1.43,
-        "Christmas Island": 12.57,
-        "Cocos (Keeling) Islands": 12.57,
-        "Colombia": 8.39,
-        "Comoros": 10.03,
-        "Congo (The Democratic Republic of the)": 135.41,
-        "Congo": 85.41,
-        "Cook Islands": 13.07,
-        "Costa Rica": 14.22,
-        "Côte d’Ivoire": 10.03,
-        "Croatia": 12.50,
-        "Cuba": 85.41,
-        "Curaçao": 85.41,
-        "Cyprus": 12.92,
-        "Czechia": 9.36,
-        "Denmark": 7.69,
-        "Djibouti": 10.03,
-        "Dominica": 85.41,
-        "Dominican Republic": 85.41,
-        "Ecuador": 85.41,
-        "Egypt": 11.25,
-        "El Salvador": 16.70,
-        "Equatorial Guinea": 16.02,
-        "Eritrea": 85.41,
-        "Estonia": 9.07,
-        "Ethiopia": 10.03,
-        "Falkland Islands": 9.47,
-        "Faroe Islands": 10.73,
-        "Fiji": 11.08,
-        "Finland": 11.08,
-        "France": 7.75,
-        "French Guiana": 12.36,
-        "French Polynesia": 10.71,
-        "French Southern Territories": 9.47,
-        "Gabon": 10.03,
-        "Gambia": 10.03,
-        "Georgia": 14.45,
-        "Germany": 7.07,
-        "Ghana": 9.40,
-        "Gibraltar": 8.30,
-        "Greece": 6.99,
-        "Greenland": 21.89,
-        "Grenada": 85.41,
-        "Guadeloupe": 11.87,
-        "Guam": 85.41,
-        "Guatemala": 13.79,
-        "Guernsey": 9.07,
-        "Guinea": 10.03,
-        "Guinea-Bissau": 85.41,
-        "Guyana": 10.07,
-        "Haiti": 85.41,
-        "Hawaii": null,
-        "Heard Island and McDonald Islands": 13.22,
-        "Holy See": 37.19,
-        "Honduras": 85.41,
-        "Hong Kong (China)": 4.79,
-        "Hungary": 7.36,
-        "Iceland": 11.55,
-        "Indonesia": 6.99,
-        "Iran (Islamic Republic of)": 135.41,
-        "Iraq": 180.12,
-        "Ireland": 9.00,
-        "Isle of Man": 9.07,
-        "Israel": 6.90,
-        "Italy": 8.20,
-        "Jamaica": 9.85,
-        "Japan": 4.55,
-        "Jersey": 8.61,
-        "Jordan": 8.08,
-        "Kazakhstan": 2.76,
-        "Kenya": 8.77,
-        "Kiribati": 13.07,
-        "Korea (The Democratic People's Republic of)": 135.41,
-        "Korea": 3.03,
-        "Kuwait": 12.64,
-        "Kyrgyzstan": 9.03,
-        "Lao People's Democratic Republic": 30.42,
-        "Latvia": 10.01,
-        "Lebanon": 131.16,
-        "Lesotho": 16.02,
-        "Liberia": 10.03,
-        "Libya": 180.12,
-        "Liechtenstein": 10.84,
-        "Lithuania": 10.74,
-        "Luxembourg": 9.98,
-        "Macao (China)": 6.30,
-        "Macedonia (The Former Yugoslav Republic of)": 9.06,
-        "Madagascar": 85.41,
-        "Malawi": 10.03,
-        "Malaysia": 2.57,
-        "Maldives": 9.03,
-        "Mali": 10.03,
-        "Malta": 14.04,
-        "Marshall Islands": 85.41,
-        "Martinique": 11.79,
-        "Mauritania": 85.41,
-        "Mauritius": 16.63,
-        "Mayotte": 9.19,
-        "Mexico": 5.31,
-        "Micronesia (Federated States of)": 85.41,
-        "Moldova, The Republic of": 10.75,
-        "Monaco": 9.19,
-        "Mongolia": 85.41,
-        "Montenegro": 85.41,
-        "Montserrat": 85.41,
-        "Morocco": 10.33,
-        "Mozambique": 9.57,
-        "Myanmar": 9.03,
-        "Namibia": 9.66,
-        "Nauru": 85.41,
-        "Nepal": 85.41,
-        "Netherlands": 8.77,
-        "New Caledonia": 10.62,
-        "New Zealand": 6.77,
-        "Nicaragua": 9.85,
-        "Niger": 131.16,
-        "Nigeria": 9.92,
-        "Niue": 13.07,
-        "Norfolk Island": 12.57,
-        "Northern Mariana Islands": 85.41,
-        "Norway": 6.58,
-        "Oman": 10.68,
-        "Pakistan": 2.35,
-        "Palau": 85.41,
-        "Palestine, State of": null,
-        "Panama": 9.85,
-        "Papua New Guinea": 9.72,
-        "Paraguay": 10.07,
-        "Peru": 9.57,
-        "Philippines": 3.43,
-        "Pitcairn": 15.04,
-        "Poland": 6.85,
-        "Portugal": 7.96,
-        "Puerto Rico": 12.94,
-        "Qatar": 10.08,
-        "Réunion": 11.98,
-        "Romania": 16.88,
-        "Russian Federation": 5.79,
-        "Rwanda": 10.03,
-        "Saint Helena, Ascension and Tristan da Cunha": 11.19,
-        "Saint Kitts and Nevis": 21.38,
-        "Saint Lucia": 85.41,
-        "Saint Martin (French part)": 9.47,
-        "Saint Pierre and Miquelon": 10.91,
-        "Saint Vincent and the Grenadines": 9.39,
-        "Samoa": 13.07,
-        "San Marino": 37.19,
-        "Sao Tome and Principe": 85.41,
-        "Saudi Arabia": 7.18,
-        "Senegal": 10.03,
-        "Serbia": 7.65,
-        "Seychelles": 14.21,
-        "Sierra Leone": 10.03,
-        "Singapore": 13.17,
-        "Sint Maarten (Dutch part)": null,
-        "Slovakia": 11.15,
-        "Slovenia": 12.35,
-        "Solomon Islands": 85.41,
-        "Somalia": 180.12,
-        "South Africa": 10.12,
-        "South Georgia and the South Sandwich Islands": 9.47,
-        "South Sudan": 85.41,
-        "Spain": 6.32,
-        "Sri Lanka": 6.72,
-        "Sudan": 10.07,
-        "Suriname": 10.70,
-        "Swaziland": 19.16,
-        "Sweden": 7.16,
-        "Switzerland": 7.49,
-        "Syrian Arab Republic": 180.12,
-        "Taiwan (Province of China)": 9.95,
-        "Tajikistan": 85.41,
-        "Tanzania, United Republic of": 10.03,
-        "Thailand": 1.60,
-        "The Republic of Kosovo": 85.41,
-        "Timor-Leste": 85.41,
-        "Togo": 10.03,
-        "Tokelau": 13.07,
-        "Tonga": 13.07,
-        "Trinidad and Tobago": 15.75,
-        "Tunisia": 10.03,
-        "Turkey": 9.70,
-        "Turks and Caicos Islands": 85.41,
-        "Tuvalu": 13.07,
-        "Uganda": 8.87,
-        "Ukraine": null,
-        "United Arab Emirates": 4.23,
-        "United Kingdom": 4.94,
-        "United States": 6.78,
-        "Uruguay": 85.41,
-        "Uzbekistan": 9.03,
-        "Vanuatu": 13.07,
-        "Venezuela (Bolivarian Republic of)": 131.16,
-        "Vietnam": 1.71,
-        "Virgin Islands (British)": 9.85,
-        "Virgin Islands (U.S.)": 85.41,
-        "Wallis and Futuna": 13.07,
-        "Western Sahara": 10.33,
-        "Yemen": 180.12,
-        "Zambia": 10.03,
-        "Zimbabwe": 10.23
-    };
-const api=window.SacchiCart;
-const countrySelect=document.getElementById("countrySelect");
-const productPrice=document.getElementById("productPrice");
-const shippingMessage=document.getElementById("shippingMessage");
-const priceWrap=document.getElementById("priceDisplay");
-const quantityElement=document.getElementById("quantityNumber");
-let quantity=1,selectedCountry="",selectedCurrency="USD",unitPriceUSD=null,unitPriceLocal=null,shippingCountryName="";
-function currentVariant(){return VARIANTS[selectedColor] || null;}
-function currentProductCost(){const v=currentVariant();return v?v.productCostUSD:null;}
-function currentShippingUSD(){const v=currentVariant();if(!v)return null;if(selectedCountry==="US")return v.usShippingUSD;return shippingCountryName && shippingRates[shippingCountryName]!=null ? Number(shippingRates[shippingCountryName]) : null;}
-function setPriceVisible(visible){if(priceWrap===productPrice)return;if(priceWrap)priceWrap.classList.toggle("visible",visible)}
-function normalizeName(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]/g,"")}
-const aliases={"KR":"Korea","KP":"Korea (the Democratic People’s Republic of)","CD":"Congo (the Democratic Republic of the)","CG":"Congo","MD":"Moldova, Republic of","MK":"Macedonia (the former Yugoslav Republic of)","ST":"Sao Tome and Principe","SZ":"Swaziland","TR":"Turkey","CZ":"Czechia","BO":"Bolivia (Plurinational State of)","CI":"Côte d’Ivoire","PS":"Palestine State of","FM":"Micronesia (Federated States of)","VA":"Holy See","RU":"Russian Federation","TW":"Taiwan (Province of China)","TZ":"Tanzania, United Republic of","SY":"Syrian Arab Republic","IR":"Iran (Islamic Republic of)","LA":"Lao People’s Democratic Republic","VE":"Venezuela (Bolivarian Republic of)","BN":"Brunei Darussalam","CV":"Cabo Verde"};
-function resolveShippingName(country){const candidates=[country.name.common,aliases[country.cca2]].filter(Boolean);for(const n of candidates){const key=Object.keys(shippingRates).find(k=>normalizeName(k)===normalizeName(n));if(key)return key}return null}
-function setUnavailable(message){unitPriceUSD=null;unitPriceLocal=null;setPriceVisible(false);productPrice.textContent="Price unavailable";shippingMessage.textContent=message;shippingMessage.classList.add("unavailable")}
-function updateVariantSku(){const v=currentVariant();const skuEl=document.getElementById("productSku");if(skuEl)skuEl.textContent=v?v.sku:"Unavailable";}
-function updatePrice(){
- updateVariantSku();
- if(!isModelAvailable(selectedColor,selectedModel)){unitPriceUSD=null;unitPriceLocal=null;setPriceVisible(false);productPrice.textContent="Select phone model";shippingMessage.textContent="Choose an available phone model to calculate the price.";return;}
- selectedCountry=countrySelect.value;
- unitPriceUSD=null;unitPriceLocal=null;setPriceVisible(false);shippingMessage.classList.remove("unavailable");
- if(!selectedCountry){productPrice.textContent="Select country";shippingMessage.textContent="Select your country to calculate the final price.";return}
- const c=api.COUNTRIES[selectedCountry];if(!c){setUnavailable("Country information is unavailable. Please refresh and try again.");return}
- shippingCountryName=resolveShippingName({name:{common:c.name},cca2:selectedCountry});
- if(!shippingCountryName||shippingRates[shippingCountryName]===null||shippingRates[shippingCountryName]===undefined){setUnavailable("CJ shipping is unavailable for this destination.");return}
- selectedCurrency=c.currency;
- const variant=currentVariant();if(!variant){setUnavailable("This colour and phone model combination is unavailable.");return;}
- const shippingUSD=currentShippingUSD();if(shippingUSD===null){setUnavailable("CJ shipping is unavailable for this destination.");return;}
- const totalUSD=Number((variant.productCostUSD+shippingUSD+PRODUCT.profitUSD).toFixed(2));
- const ratePrice=api.convertUSD(totalUSD,selectedCurrency);
- if(ratePrice===null){setUnavailable("Reference conversion for "+selectedCurrency+" is unavailable. Please try again later.");return}
- unitPriceUSD=totalUSD;
- unitPriceLocal=ratePrice;
- productPrice.textContent=api.formatMoney(ratePrice,selectedCurrency);
- setPriceVisible(true);
- shippingMessage.textContent="Shipping included. Local price converted from USD using reference exchange rates.";
- updateVariantSku();
-}
-function populateCountries(){
- countrySelect.innerHTML='<option value="">Select your country</option>';
- Object.entries(api.COUNTRIES).sort((a,b)=>a[1].name.localeCompare(b[1].name)).forEach(([code,c])=>{
-  if(code==="IN")return;const option=document.createElement("option");option.value=code;option.textContent=c.name+" ("+c.currency+")";countrySelect.appendChild(option);
- });
- countrySelect.value="";
- updatePrice();
-}
-function createProductItem(){
- if(unitPriceUSD===null||unitPriceLocal===null)return null;
- const variant=currentVariant();const item={id:PRODUCT.id,productId:PRODUCT.id,name:PRODUCT.name,sku:variant.sku,image:PRODUCT.image,quantity,country:selectedCountry,countryName:api.COUNTRIES[selectedCountry]?.name||"",currency:selectedCurrency,unitPriceUSD,unitPriceLocal:Number(unitPriceLocal.toFixed(2)),shippingCostUSD:Number(currentShippingUSD()),productCostUSD:variant.productCostUSD,profitUSD:PRODUCT.profitUSD};
- if(selectedColor)item.color=selectedColor;
- item.model=selectedModel;
- return item;
-}
-function validateSelection(){
- if(!selectedCountry){alert("Please select your shipping country first.");return false}
- if(unitPriceUSD===null||unitPriceLocal===null){alert("Shipping or currency conversion is unavailable for this destination.");return false}
- if(!isModelAvailable(selectedColor,selectedModel)){alert("Please select an available phone model.");modelSelect.focus();return false;}
- return true;
-}
-function addToCart(){if(!validateSelection())return;try{api.add(createProductItem());alert("Product added to your cart.");}catch(e){alert(e.message||"Unable to add this product.");}}
-function buyNow(){if(!validateSelection())return;try{api.buyNow(createProductItem());}catch(e){alert(e.message||"Unable to continue to checkout.");}}
-document.getElementById("increaseQuantity").addEventListener("click",()=>{quantity=Math.min(99,quantity+1);quantityElement.textContent=quantity});
-document.getElementById("decreaseQuantity").addEventListener("click",()=>{quantity=Math.max(1,quantity-1);quantityElement.textContent=quantity});
-document.getElementById("addToCart").addEventListener("click",addToCart);
-document.getElementById("buyNow").addEventListener("click",buyNow);
 
-// Product colour and phone-model availability
-    const modelSelect = document.getElementById("modelSelect");
-    const modelMessage = document.getElementById("modelMessage");
-    const colorButtons = Array.from(
-        document.querySelectorAll(".color-button")
+function resolveShippingName(country){
+    const candidates=[
+        country.name.common,
+        aliases[country.cca2]
+    ].filter(Boolean);
+
+    for(const n of candidates){
+        const key=Object.keys(shippingRates).find(
+            k=>normalizeName(k)===normalizeName(n)
+        );
+        if(key)return key;
+    }
+    return null;
+}
+
+function setUnavailable(message){
+    unitPriceUSD=null;
+    unitPriceLocal=null;
+    setPriceVisible(false);
+    productPrice.textContent="Price unavailable";
+    shippingMessage.textContent=message;
+    shippingMessage.classList.add("unavailable");
+}
+
+function updateVariantSku(){
+    const v=currentVariant();
+    const skuEl=document.getElementById("productSku");
+    if(skuEl)skuEl.textContent=v?v.sku:"Unavailable";
+}
+
+function updatePrice(){
+    updateVariantSku();
+
+    if(!isModelAvailable(selectedColor,selectedModel)){
+        unitPriceUSD=null;
+        unitPriceLocal=null;
+        setPriceVisible(false);
+        productPrice.textContent="Select phone model";
+        shippingMessage.textContent=
+            "Choose an available phone model to calculate the price.";
+        return;
+    }
+
+    selectedCountry=countrySelect.value;
+
+    unitPriceUSD=null;
+    unitPriceLocal=null;
+    setPriceVisible(false);
+    shippingMessage.classList.remove("unavailable");
+
+    if(!selectedCountry){
+        productPrice.textContent="Select country";
+        shippingMessage.textContent=
+            "Select your country to calculate the final price.";
+        return;
+    }
+
+    const c=api.COUNTRIES[selectedCountry];
+
+    if(!c){
+        setUnavailable(
+            "Country information is unavailable. Please refresh and try again."
+        );
+        return;
+    }
+
+    shippingCountryName=resolveShippingName({
+        name:{common:c.name},
+        cca2:selectedCountry
+    });
+
+    if(
+        !shippingCountryName ||
+        shippingRates[shippingCountryName]===null ||
+        shippingRates[shippingCountryName]===undefined
+    ){
+        setUnavailable(
+            "CJ shipping is unavailable for this destination."
+        );
+        return;
+    }
+
+    selectedCurrency=c.currency;
+
+    const variant=currentVariant();
+
+    if(!variant){
+        setUnavailable(
+            "This colour and phone model combination is unavailable."
+        );
+        return;
+    }
+
+    const shippingUSD=currentShippingUSD();
+
+    if(shippingUSD===null){
+        setUnavailable(
+            "CJ shipping is unavailable for this destination."
+        );
+        return;
+    }
+
+    const totalUSD=Number((
+        variant.productCostUSD+
+        PRODUCT.relabelCostUSD+
+        shippingUSD+
+        PRODUCT.profitUSD
+    ).toFixed(2));
+
+    const ratePrice=api.convertUSD(
+        totalUSD,
+        selectedCurrency
     );
 
-    const modelsBySeries = {
-        "iPhone 12": ["iPhone 12","iPhone 12 Pro","iPhone 12 Pro Max"],
-        "iPhone 13": ["iPhone 13","iPhone 13 Pro","iPhone 13 Pro Max"],
-        "iPhone 14": ["iPhone 14","iPhone 14 Pro","iPhone 14 Pro Max"],
-        "iPhone 15": ["iPhone 15","iPhone 15 Pro","iPhone 15 Pro Max"],
-        "iPhone 16": [
-            "iPhone 16",
-            "iPhone 16 Plus",
-            "iPhone 16 Pro",
-            "iPhone 16 Pro Max"
-        ],
-        "iPhone 17": ["iPhone 17","iPhone 17 Pro","iPhone 17 Pro Max"]
-    };
-
-    const availableColors = ["Black","Black Set","Blue","Grey","Pink","White"];
-
-    let selectedColor = "Black";
-    let selectedModel = "";
-
-    function isModelAvailable(color, model) {
-        if (!availableColors.includes(color) || !model) {
-            return false;
-        }
-
-        const modelExists = Object.values(modelsBySeries)
-            .some(models => models.includes(model));
-
-        if (!modelExists) return false;
-
-        // Black Set is only available for iPhone 15 Pro Max.
-        if (color === "Black Set") return model === "iPhone 15 Pro Max";
-        // White is unavailable for the iPhone 12 series.
-        if (color === "White" && model.startsWith("iPhone 12")) return false;
-        return true;
+    if(ratePrice===null){
+        setUnavailable(
+            "Reference conversion for "+selectedCurrency+
+            " is unavailable. Please try again later."
+        );
+        return;
     }
 
-    function populateModels() {
-        const previousModel = selectedModel;
+    unitPriceUSD=totalUSD;
+    unitPriceLocal=ratePrice;
 
-        modelSelect.innerHTML =
-            '<option value="">Select phone model</option>';
+    productPrice.textContent=api.formatMoney(
+        ratePrice,
+        selectedCurrency
+    );
 
-        Object.entries(modelsBySeries).forEach(([series, models]) => {
-            const group = document.createElement("optgroup");
-            group.label = series + " series";
+    setPriceVisible(true);
 
-            models.forEach(model => {
-                const option = document.createElement("option");
-                option.value = model;
+    shippingMessage.textContent=
+        "Shipping included. Local price converted from USD using reference exchange rates.";
 
-                const available = isModelAvailable(
-                    selectedColor,
-                    model
-                );
+    updateVariantSku();
+}
 
-                option.textContent = model +
-                    (available ? " — Available" : " — Unavailable");
+function populateCountries(){
+    countrySelect.innerHTML=
+        '<option value="">Select your country</option>';
 
-                option.disabled = !available;
-                group.appendChild(option);
+    Object.entries(api.COUNTRIES)
+        .filter(([code,c])=>{
+            if(code==="IN")return false;
+
+            const key=resolveShippingName({
+                name:{common:c.name},
+                cca2:code
             });
 
-            modelSelect.appendChild(group);
+            return key!==null &&
+                shippingRates[key]!==null &&
+                shippingRates[key]!==undefined;
+        })
+        .sort((a,b)=>a[1].name.localeCompare(b[1].name))
+        .forEach(([code,c])=>{
+            const option=document.createElement("option");
+            option.value=code;
+            option.textContent=c.name+" ("+c.currency+")";
+            countrySelect.appendChild(option);
         });
 
-        if (isModelAvailable(selectedColor, previousModel)) {
-            modelSelect.value = previousModel;
-            selectedModel = previousModel;
-        } else {
-            modelSelect.value = "";
-            selectedModel = "";
-        }
+    countrySelect.value="";
+    updatePrice();
+}
 
-        modelMessage.classList.remove("unavailable");
-
-        if (selectedColor === "White") {
-            modelMessage.textContent = "White is available for listed iPhone 13–17 models. iPhone 12 models are unavailable in White.";
-        } else if (selectedColor === "Black Set") {
-            modelMessage.textContent = "Black Set is available only for iPhone 15 Pro Max.";
-        } else {
-            modelMessage.textContent =
-                selectedColor +
-                " is available for the listed iPhone 12–17 models."
-        }
+function createProductItem(){
+    if(unitPriceUSD===null || unitPriceLocal===null){
+        return null;
     }
 
-    function chooseColor(color) {
-        if (!availableColors.includes(color)) return;
+    const variant=currentVariant();
 
-        selectedColor = color;
+    const item={
+        id:PRODUCT.id,
+        productId:PRODUCT.id,
+        name:PRODUCT.name,
+        sku:variant.sku,
+        image:PRODUCT.image,
+        quantity,
+        country:selectedCountry,
+        countryName:api.COUNTRIES[selectedCountry]?.name||"",
+        currency:selectedCurrency,
+        unitPriceUSD,
+        unitPriceLocal:Number(unitPriceLocal.toFixed(2)),
+        shippingCostUSD:Number(currentShippingUSD()),
+        productCostUSD:variant.productCostUSD,
+        profitUSD:PRODUCT.profitUSD,
+        relabelCostUSD:PRODUCT.relabelCostUSD
+    };
 
-        colorButtons.forEach(button => {
-            const active = button.dataset.color === color;
-            button.classList.toggle("active", active);
-            button.setAttribute("aria-pressed", String(active));
-        });
+    if(selectedColor)item.color=selectedColor;
 
-        populateModels();
-        updatePrice();
+    item.model=selectedModel;
+
+    return item;
+}
+
+function validateSelection(){
+    if(!selectedCountry){
+        alert("Please select your shipping country first.");
+        return false;
     }
 
-    colorButtons.forEach(button => {
-        button.addEventListener("click", () => {
-            chooseColor(button.dataset.color);
+    if(unitPriceUSD===null || unitPriceLocal===null){
+        alert(
+            "Shipping or currency conversion is unavailable for this destination."
+        );
+        return false;
+    }
+
+    if(!isModelAvailable(selectedColor,selectedModel)){
+        alert("Please select an available phone model.");
+        modelSelect.focus();
+        return false;
+    }
+
+    return true;
+}
+
+function addToCart(){
+    if(!validateSelection())return;
+
+    try{
+        api.add(createProductItem());
+        alert("Product added to your cart.");
+    }catch(e){
+        alert(e.message||"Unable to add this product.");
+    }
+}
+
+function buyNow(){
+    if(!validateSelection())return;
+
+    try{
+        api.buyNow(createProductItem());
+    }catch(e){
+        alert(e.message||"Unable to continue to checkout.");
+    }
+}
+
+document.getElementById("increaseQuantity")
+.addEventListener("click",()=>{
+    quantity=Math.min(99,quantity+1);
+    quantityElement.textContent=quantity;
+});
+
+document.getElementById("decreaseQuantity")
+.addEventListener("click",()=>{
+    quantity=Math.max(1,quantity-1);
+    quantityElement.textContent=quantity;
+});
+
+document.getElementById("addToCart")
+.addEventListener("click",addToCart);
+
+document.getElementById("buyNow")
+.addEventListener("click",buyNow);
+
+
+// PRODUCT COLOUR AND PHONE MODEL AVAILABILITY
+
+const modelSelect=document.getElementById("modelSelect");
+const modelMessage=document.getElementById("modelMessage");
+
+const colorButtons=Array.from(
+    document.querySelectorAll(".color-button")
+);
+
+const modelsBySeries={
+    "iPhone 12":[
+        "iPhone 12",
+        "iPhone 12 Pro",
+        "iPhone 12 Pro Max"
+    ],
+    "iPhone 13":[
+        "iPhone 13",
+        "iPhone 13 Pro",
+        "iPhone 13 Pro Max"
+    ],
+    "iPhone 14":[
+        "iPhone 14",
+        "iPhone 14 Pro",
+        "iPhone 14 Pro Max"
+    ],
+    "iPhone 15":[
+        "iPhone 15",
+        "iPhone 15 Pro",
+        "iPhone 15 Pro Max"
+    ],
+    "iPhone 16":[
+        "iPhone 16",
+        "iPhone 16 Plus",
+        "iPhone 16 Pro",
+        "iPhone 16 Pro Max"
+    ],
+    "iPhone 17":[
+        "iPhone 17",
+        "iPhone 17 Pro",
+        "iPhone 17 Pro Max"
+    ]
+};
+
+const availableColors=[
+    "Black",
+    "Black Set",
+    "Blue",
+    "Grey",
+    "Pink",
+    "White"
+];
+
+let selectedColor="Black";
+let selectedModel="";
+
+function isModelAvailable(color,model){
+    if(!availableColors.includes(color)||!model){
+        return false;
+    }
+
+    const modelExists=Object.values(modelsBySeries)
+        .some(models=>models.includes(model));
+
+    if(!modelExists)return false;
+
+    // Black Set is only available for iPhone 15 Pro Max.
+    if(color==="Black Set"){
+        return model==="iPhone 15 Pro Max";
+    }
+
+    // White is unavailable for the iPhone 12 series.
+    if(color==="White"&&model.startsWith("iPhone 12")){
+        return false;
+    }
+
+    return true;
+}
+
+function populateModels(){
+    const previousModel=selectedModel;
+
+    modelSelect.innerHTML=
+        '<option value="">Select phone model</option>';
+
+    Object.entries(modelsBySeries).forEach(([series,models])=>{
+        const group=document.createElement("optgroup");
+        group.label=series+" series";
+
+        models.forEach(model=>{
+            const option=document.createElement("option");
+            option.value=model;
+
+            const available=isModelAvailable(
+                selectedColor,
+                model
+            );
+
+            option.textContent=model+
+                (available?" — Available":" — Unavailable");
+
+            option.disabled=!available;
+
+            group.appendChild(option);
         });
+
+        modelSelect.appendChild(group);
     });
 
-    modelSelect.addEventListener("change", () => {
-        selectedModel = modelSelect.value;
-        updatePrice();
+    if(isModelAvailable(selectedColor,previousModel)){
+        modelSelect.value=previousModel;
+        selectedModel=previousModel;
+    }else{
+        modelSelect.value="";
+        selectedModel="";
+    }
 
-        if (
-            selectedModel &&
-            !isModelAvailable(selectedColor, selectedModel)
-        ) {
-            modelSelect.value = "";
-            selectedModel = "";
-            modelMessage.textContent =
-                "That model is unavailable in " + selectedColor + ".";
-            modelMessage.classList.add("unavailable");
-        }
+    modelMessage.classList.remove("unavailable");
+
+    if(selectedColor==="White"){
+        modelMessage.textContent=
+            "White is available for listed iPhone 13–17 models. iPhone 12 models are unavailable in White.";
+    }else if(selectedColor==="Black Set"){
+        modelMessage.textContent=
+            "Black Set is available only for iPhone 15 Pro Max.";
+    }else{
+        modelMessage.textContent=
+            selectedColor+
+            " is available for the listed iPhone 12–17 models.";
+    }
+}
+
+function chooseColor(color){
+    if(!availableColors.includes(color))return;
+
+    selectedColor=color;
+
+    colorButtons.forEach(button=>{
+        const active=button.dataset.color===color;
+
+        button.classList.toggle("active",active);
+        button.setAttribute(
+            "aria-pressed",
+            String(active)
+        );
     });
 
-    
-countrySelect.addEventListener("change",()=>{try{api.setCountry(countrySelect.value)}catch(e){}updatePrice()});
     populateModels();
-(async()=>{await api.refreshCurrencyData();populateCountries();})();
+    updatePrice();
+}
+
+colorButtons.forEach(button=>{
+    button.addEventListener("click",()=>{
+        chooseColor(button.dataset.color);
+    });
+});
+
+modelSelect.addEventListener("change",()=>{
+    selectedModel=modelSelect.value;
+
+    updatePrice();
+
+    if(
+        selectedModel &&
+        !isModelAvailable(selectedColor,selectedModel)
+    ){
+        modelSelect.value="";
+        selectedModel="";
+
+        modelMessage.textContent=
+            "That model is unavailable in "+selectedColor+".";
+
+        modelMessage.classList.add("unavailable");
+    }
+});
+
+countrySelect.addEventListener("change",()=>{
+    try{
+        api.setCountry(countrySelect.value);
+    }catch(e){}
+
+    updatePrice();
+});
+
+populateModels();
+
+(async()=>{
+    await api.refreshCurrencyData();
+    populateCountries();
+})();
+
 </script>
-</body></html>
+</body>
+</html>
