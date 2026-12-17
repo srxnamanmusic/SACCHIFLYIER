@@ -22,8 +22,7 @@
     <p class="nav-label">WORKSPACE</p>
     <nav class="nav-menu">
       <a class="nav-link active" href="#overview">▦ Overview</a>
-      <a class="nav-link" href="#transactions">⇄ Transactions</a>
-      <a class="nav-link" href="#payments">＋ Payment links</a>
+      <a class="nav-link" href="#payments">⇄ Payments</a>
     </nav>
 
     <p class="nav-label">CUSTOMER MANAGEMENT</p>
@@ -35,7 +34,10 @@
     <div class="sidebar-bottom">
       <div class="demo-note">
         <span class="demo-dot"></span>
-        <div><b>PAYMENT DEMO</b><small>Sample transactions only</small></div>
+        <div>
+          <b>PAYMENTS NOT CONNECTED</b>
+          <small>No payment provider linked</small>
+        </div>
       </div>
       <a class="back-link" href="index.html">← Back to Sacchi Flyier</a>
     </div>
@@ -59,87 +61,56 @@
       <div>
         <p class="muted">ADMIN OVERVIEW</p>
         <h2>Welcome to Sacchi Flyier Admin.</h2>
-        <p class="subtext">Manage store activity and customer reviews.</p>
+        <p class="subtext">Manage customer reviews and monitor store services.</p>
       </div>
-      <button class="outline-btn" id="exportButton">↓ Export transactions</button>
     </section>
 
-    <section class="stats-grid">
-      <article class="stat-card">
-        <p>Total processed <span>ⓘ</span></p>
-        <h3 id="totalProcessed">$0.00</h3>
-        <small class="positive">Demo transaction total</small>
-      </article>
-      <article class="stat-card">
-        <p>Successful payments</p>
-        <h3 id="successfulCount">0</h3>
-        <small class="positive">Sample payments</small>
-      </article>
-      <article class="stat-card">
-        <p>Pending payments</p>
-        <h3 id="pendingCount">0</h3>
-        <small class="neutral">Demo only</small>
-      </article>
-      <article class="stat-card">
-        <p>Customer reviews</p>
-        <h3 id="reviewCount">—</h3>
-        <small class="neutral" id="reviewSummary">Connect admin access</small>
-      </article>
+    <section class="content-card" id="payments">
+      <p class="muted">PAYMENT MANAGEMENT</p>
+      <h2>Payments — Not Connected</h2>
+      <p class="subtext">
+        No payment provider is currently connected to this dashboard.
+        Payment processing, transaction records and payment links are not
+        available yet.
+      </p>
+      <div class="setting-line">
+        <span>Payment provider</span>
+        <b>Not connected</b>
+      </div>
+      <div class="setting-line">
+        <span>Transaction records</span>
+        <b>Unavailable</b>
+      </div>
+      <div class="setting-line">
+        <span>Payment links</span>
+        <b>Unavailable</b>
+      </div>
     </section>
 
-    
-<section class="stats-grid" id="reviewStatistics">
-  <article class="stat-card">
-    <p>Total customer reviews</p>
-    <h3 id="statTotalReviews">—</h3>
-    <small>All review statuses</small>
-  </article>
+    <section class="stats-grid" id="reviewStatistics">
+      <article class="stat-card">
+        <p>Total customer reviews</p>
+        <h3 id="statTotalReviews">—</h3>
+        <small>All review statuses</small>
+      </article>
 
-  <article class="stat-card">
-    <p>Average rating</p>
-    <h3 id="statAverageRating">—</h3>
-    <small>Approved reviews</small>
-  </article>
+      <article class="stat-card">
+        <p>Average rating</p>
+        <h3 id="statAverageRating">—</h3>
+        <small>Approved reviews</small>
+      </article>
 
-  <article class="stat-card">
-    <p>Pending reviews</p>
-    <h3 id="statPendingReviews">—</h3>
-    <small>Awaiting moderation</small>
-  </article>
+      <article class="stat-card">
+        <p>Pending reviews</p>
+        <h3 id="statPendingReviews">—</h3>
+        <small>Awaiting moderation</small>
+      </article>
 
-  <article class="stat-card">
-    <p>Approved reviews</p>
-    <h3 id="statApprovedReviews">—</h3>
-    <small>Published reviews</small>
-  </article>
-</section>
-
-    <section class="content-card" id="transactions">
-      <div class="card-heading">
-        <div>
-          <p class="muted">PAYMENT DEMO</p>
-          <h2>Recent transactions</h2>
-        </div>
-        <input id="searchInput" class="search-input"
-          type="search" placeholder="Search order or customer..."
-          aria-label="Search transactions">
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ORDER</th>
-              <th>CUSTOMER</th>
-              <th>DATE</th>
-              <th>AMOUNT</th>
-              <th>STATUS</th>
-            </tr>
-          </thead>
-          <tbody id="transactionRows"></tbody>
-        </table>
-      </div>
-      <p class="table-foot" id="resultCount">Sample transactions</p>
+      <article class="stat-card">
+        <p>Approved reviews</p>
+        <h3 id="statApprovedReviews">—</h3>
+        <small>Published reviews</small>
+      </article>
     </section>
 
     <section class="content-card reviews-card" id="reviews">
@@ -188,37 +159,32 @@
       </div>
     </section>
 
-    <section class="lower-grid">
-
-      <article class="content-card" id="payments">
-        <p class="muted">QUICK ACTION</p>
-        <h2>Payment links</h2>
-        <p class="subtext">
-          Create a shareable payment link in a future connected version.
-        </p>
-        <button class="primary-btn" id="linkButton">＋ Create demo link</button>
-        <p class="helper-text" id="linkMessage">
-          Demo only — no money can be collected.
-        </p>
-      </article>
-
-      <article class="content-card" id="settings">
-        <p class="muted">ACCOUNT</p>
-        <h2>Store settings</h2>
-        <div class="setting-line"><span>Business</span><b>Sacchi Flyier</b></div>
-        <div class="setting-line"><span>Dashboard</span><b>Admin</b></div>
-        <div class="setting-line"><span>Payment provider</span><b>Not connected</b></div>
-        <div class="setting-line"><span>Reviews API</span><b id="apiSetting">Disconnected</b></div>
-        <button class="outline-btn logout-btn" id="logoutButton" hidden>
-          Log out of reviews
-        </button>
-      </article>
-
+    <section class="content-card" id="settings">
+      <p class="muted">ACCOUNT</p>
+      <h2>Store settings</h2>
+      <div class="setting-line">
+        <span>Business</span>
+        <b>Sacchi Flyier</b>
+      </div>
+      <div class="setting-line">
+        <span>Dashboard</span>
+        <b>Admin</b>
+      </div>
+      <div class="setting-line">
+        <span>Payment provider</span>
+        <b>Not connected</b>
+      </div>
+      <div class="setting-line">
+        <span>Reviews API</span>
+        <b id="apiSetting">Disconnected</b>
+      </div>
+      <button class="outline-btn logout-btn" id="logoutButton" hidden>
+        Log out of reviews
+      </button>
     </section>
 
     <footer class="page-footer">
       SACCHI FLYIER <span>•</span> INTERNAL ADMIN DASHBOARD
-      <span>•</span> PAYMENT DEMO
     </footer>
 
   </main>
