@@ -279,6 +279,71 @@ document.addEventListener("DOMContentLoaded", () => {
     $("logoutButton").hidden = !connected;
   }
 
+  /* -----------------------------
+     LIVE REVIEW STATISTICS
+  ----------------------------- */
+
+  async function loadReviewStatistics() {
+    if (!adminKey) return;
+
+    try {
+      // Retrieve each review status separately.
+      const [pending, approved, rejected] = await Promise.all([
+        apiRequest("/api/admin/reviews?status=pending"),
+        apiRequest("/api/admin/reviews?status=approved"),
+        apiRequest("/api/admin/reviews?status=rejected")
+      ]);
+
+      const pendingTotal =
+        Number(pending.total ?? pending.reviews.length);
+
+      const approvedTotal =
+        Number(approved.total ?? approved.reviews.length);
+
+      const rejectedTotal =
+        Number(rejected.total ?? rejected.reviews.length);
+
+      const totalReviews =
+        pendingTotal + approvedTotal + rejectedTotal;
+
+      // Average rating is calculated from returned approved reviews.
+      const ratings = approved.reviews
+        .map(review => Number(review.rating))
+        .filter(rating =>
+          Number.isFinite(rating) && rating >= 1 && rating <= 5
+        );
+
+      const averageRating = ratings.length
+        ? ratings.reduce((sum, rating) => sum + rating, 0) /
+          ratings.length
+        : null;
+
+      $("statTotalReviews").textContent = totalReviews;
+
+      $("statAverageRating").textContent =
+        averageRating === null
+          ? "—"
+          : averageRating.toFixed(1) + " / 5";
+
+      $("statPendingReviews").textContent = pendingTotal;
+      $("statApprovedReviews").textContent = approvedTotal;
+
+      // Update existing review counters too.
+      $("reviewCount").textContent = totalReviews;
+      $("pendingReviewsCount").textContent = pendingTotal;
+
+      $("reviewSummary").textContent =
+        "Live customer review statistics";
+
+    } catch (error) {
+      console.error("Review statistics error:", error.message);
+    }
+  }
+
+  /* -----------------------------
+     ADMIN LOGIN
+  ----------------------------- */
+
   async function connectAdmin(key) {
     adminKey = key;
 
@@ -287,7 +352,6 @@ document.addEventListener("DOMContentLoaded", () => {
     loginButton.textContent = "Connecting...";
 
     try {
-      // Test credentials by requesting pending reviews.
       const result = await apiRequest(
         "/api/admin/reviews?status=pending"
       );
@@ -302,11 +366,10 @@ document.addEventListener("DOMContentLoaded", () => {
       setConnected(true);
 
       $("loginMessage").textContent = "";
-      $("reviewCount").textContent =
-        result.total ?? result.reviews.length;
 
       showToast("Administrator connected.");
 
+      await loadReviewStatistics();
       await loadReviews("pending");
 
     } catch (error) {
@@ -348,6 +411,12 @@ document.addEventListener("DOMContentLoaded", () => {
     $("reviewCount").textContent = "—";
     $("reviewSummary").textContent = "Connect admin access";
 
+    $("statTotalReviews").textContent = "—";
+    $("statAverageRating").textContent = "—";
+    $("statPendingReviews").textContent = "—";
+    $("statApprovedReviews").textContent = "—";
+    $("pendingReviewsCount").textContent = "—";
+
     setConnected(false);
 
     $("reviewsList").replaceChildren();
@@ -379,8 +448,9 @@ document.addEventListener("DOMContentLoaded", () => {
     loadReviews(currentStatus);
   });
 
-  $("refreshReviews").addEventListener("click", () => {
-    loadReviews(currentStatus);
+  $("refreshReviews").addEventListener("click", async () => {
+    await loadReviewStatistics();
+    await loadReviews(currentStatus);
   });
 
   /* -----------------------------
@@ -392,7 +462,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const list = $("reviewsList");
 
-    list.innerHTML = "";
+    list.replaceChildren();
+
     const loading = document.createElement("p");
     loading.className = "empty-state";
     loading.textContent = "Loading customer reviews...";
@@ -425,12 +496,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "success"
       );
 
-      if (status === "pending") {
-        $("pendingReviewsCount").textContent =
-          result.total ?? currentReviews.length;
-      } else {
-        refreshPendingCount();
-      }
+      await loadReviewStatistics();
 
     } catch (error) {
       list.replaceChildren();
@@ -446,22 +512,6 @@ document.addEventListener("DOMContentLoaded", () => {
         error.message,
         "error"
       );
-    }
-  }
-
-  async function refreshPendingCount() {
-    if (!adminKey) return;
-
-    try {
-      const result = await apiRequest(
-        "/api/admin/reviews?status=pending"
-      );
-
-      $("pendingReviewsCount").textContent =
-        result.total ?? result.reviews.length;
-
-    } catch (error) {
-      console.error("Pending count error:", error.message);
     }
   }
 
@@ -515,6 +565,7 @@ document.addEventListener("DOMContentLoaded", () => {
       stars.className = "review-stars";
 
       const rating = Number(review.rating) || 0;
+
       stars.textContent =
         "★".repeat(Math.max(0, Math.min(5, rating))) +
         "☆".repeat(5 - Math.max(0, Math.min(5, rating)));
@@ -541,13 +592,13 @@ document.addEventListener("DOMContentLoaded", () => {
         approve.className = "approve-btn";
         approve.textContent = "✓ Approve";
 
-        approve.addEventListener("click", () => {
-          updateReview(review.id, "approved", approve, reject);
-        });
-
         const reject = document.createElement("button");
         reject.className = "reject-btn";
         reject.textContent = "✕ Reject";
+
+        approve.addEventListener("click", () => {
+          updateReview(review.id, "approved", approve, reject);
+        });
 
         reject.addEventListener("click", () => {
           updateReview(review.id, "rejected", reject, approve);
@@ -585,6 +636,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       showToast("Review " + status + " successfully.");
 
+      await loadReviewStatistics();
       await loadReviews(currentStatus);
 
     } catch (error) {
@@ -667,7 +719,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderTransactions(transactions);
   setConnected(false);
 
-  // Restore access only for the current browser tab session.
   if (adminKey) {
     connectAdmin(adminKey);
   }
