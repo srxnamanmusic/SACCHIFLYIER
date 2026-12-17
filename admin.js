@@ -3,7 +3,8 @@
 
 /* =====================================
    SACCHI FLYIER ADMIN
-   Payment demo + Customer review manager
+   Live Customer Review Management
+   Payments: Not Connected
    ===================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -14,49 +15,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const KEY_NAME = "sf_admin_session_key";
 
   const $ = id => document.getElementById(id);
-
-  const transactions = [
-    {
-      id: "SP-DEMO-1001",
-      customer: "Alex Morgan",
-      amount: 49.99,
-      currency: "USD",
-      status: "Success",
-      date: "2026-11-10"
-    },
-    {
-      id: "SP-DEMO-1002",
-      customer: "Jordan Lee",
-      amount: 29.50,
-      currency: "USD",
-      status: "Pending",
-      date: "2026-11-10"
-    },
-    {
-      id: "SP-DEMO-1003",
-      customer: "Taylor Smith",
-      amount: 75.00,
-      currency: "USD",
-      status: "Success",
-      date: "2026-11-09"
-    },
-    {
-      id: "SP-DEMO-1004",
-      customer: "Casey Brown",
-      amount: 19.99,
-      currency: "USD",
-      status: "Failed",
-      date: "2026-11-09"
-    },
-    {
-      id: "SP-DEMO-1005",
-      customer: "Riley Wilson",
-      amount: 89.00,
-      currency: "USD",
-      status: "Success",
-      date: "2026-11-08"
-    }
-  ];
 
   let adminKey = sessionStorage.getItem(KEY_NAME) || "";
   let currentStatus = "pending";
@@ -82,16 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!element) return;
 
     element.textContent = message;
-    element.className = type
-      ? "message " + type
-      : "message";
-  }
-
-  function formatMoney(amount, currency) {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: currency
-    }).format(amount);
+    element.className = type ? "message " + type : "message";
   }
 
   function csvCell(value) {
@@ -123,114 +72,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* -----------------------------
-     PAYMENT DEMO
-  ----------------------------- */
-
-  function updateSummary() {
-    const successful = transactions.filter(
-      item => item.status === "Success"
-    );
-
-    const pending = transactions.filter(
-      item => item.status === "Pending"
-    );
-
-    const total = successful.reduce(
-      (sum, item) => sum + item.amount,
-      0
-    );
-
-    $("totalProcessed").textContent =
-      formatMoney(total, "USD");
-
-    $("successfulCount").textContent = successful.length;
-    $("pendingCount").textContent = pending.length;
-  }
-
-  function renderTransactions(data) {
-    const tbody = $("transactionRows");
-    tbody.replaceChildren();
-
-    if (!data.length) {
-      const row = document.createElement("tr");
-      const cell = document.createElement("td");
-
-      cell.colSpan = 5;
-      cell.textContent = "No matching demo transactions.";
-
-      row.appendChild(cell);
-      tbody.appendChild(row);
-    }
-
-    data.forEach(item => {
-      const row = document.createElement("tr");
-
-      const values = [
-        item.id,
-        item.customer,
-        item.date,
-        formatMoney(item.amount, item.currency)
-      ];
-
-      values.forEach(value => {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        row.appendChild(cell);
-      });
-
-      const statusCell = document.createElement("td");
-      const badge = document.createElement("span");
-
-      badge.className = "status " + item.status.toLowerCase();
-      badge.textContent = item.status;
-
-      statusCell.appendChild(badge);
-      row.appendChild(statusCell);
-
-      tbody.appendChild(row);
-    });
-
-    $("resultCount").textContent =
-      "Showing " + data.length + " sample transaction(s).";
-  }
-
-  $("searchInput").addEventListener("input", event => {
-    const term = event.target.value.trim().toLowerCase();
-
-    const filtered = transactions.filter(item =>
-      item.id.toLowerCase().includes(term) ||
-      item.customer.toLowerCase().includes(term) ||
-      item.status.toLowerCase().includes(term)
-    );
-
-    renderTransactions(filtered);
-  });
-
-  $("exportButton").addEventListener("click", () => {
-    downloadCSV(
-      "sacchi-flyier-demo-transactions.csv",
-      ["Transaction ID", "Customer", "Amount", "Currency", "Status", "Date"],
-      transactions.map(item => [
-        item.id,
-        item.customer,
-        item.amount,
-        item.currency,
-        item.status,
-        item.date
-      ])
-    );
-
-    showToast("Demo transaction report exported.");
-  });
-
-  $("linkButton").addEventListener("click", () => {
-    $("linkMessage").textContent =
-      "Demo only: no real payment link was created.";
-
-    showToast("Demo mode: no payment link created.");
-  });
-
-  /* -----------------------------
      REVIEWS API
   ----------------------------- */
 
@@ -238,9 +79,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const response = await fetch(API_BASE + path, {
       ...options,
       headers: {
+        ...(options.headers || {}),
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + adminKey,
-        ...(options.headers || {})
+        "Authorization": "Bearer " + adminKey
       }
     });
 
@@ -287,30 +128,42 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!adminKey) return;
 
     try {
-      // Retrieve each review status separately.
       const [pending, approved, rejected] = await Promise.all([
         apiRequest("/api/admin/reviews?status=pending"),
         apiRequest("/api/admin/reviews?status=approved"),
         apiRequest("/api/admin/reviews?status=rejected")
       ]);
 
-      const pendingTotal =
-        Number(pending.total ?? pending.reviews.length);
+      const pendingReviews = Array.isArray(pending.reviews)
+        ? pending.reviews : [];
 
-      const approvedTotal =
-        Number(approved.total ?? approved.reviews.length);
+      const approvedReviews = Array.isArray(approved.reviews)
+        ? approved.reviews : [];
 
-      const rejectedTotal =
-        Number(rejected.total ?? rejected.reviews.length);
+      const rejectedReviews = Array.isArray(rejected.reviews)
+        ? rejected.reviews : [];
+
+      const getTotal = (result, reviews) => {
+        const total = Number(result.total);
+
+        return Number.isFinite(total) && total >= 0
+          ? total
+          : reviews.length;
+      };
+
+      const pendingTotal = getTotal(pending, pendingReviews);
+      const approvedTotal = getTotal(approved, approvedReviews);
+      const rejectedTotal = getTotal(rejected, rejectedReviews);
 
       const totalReviews =
         pendingTotal + approvedTotal + rejectedTotal;
 
-      // Average rating is calculated from returned approved reviews.
-      const ratings = approved.reviews
+      const ratings = approvedReviews
         .map(review => Number(review.rating))
         .filter(rating =>
-          Number.isFinite(rating) && rating >= 1 && rating <= 5
+          Number.isFinite(rating) &&
+          rating >= 1 &&
+          rating <= 5
         );
 
       const averageRating = ratings.length
@@ -328,7 +181,6 @@ document.addEventListener("DOMContentLoaded", () => {
       $("statPendingReviews").textContent = pendingTotal;
       $("statApprovedReviews").textContent = approvedTotal;
 
-      // Update existing review counters too.
       $("reviewCount").textContent = totalReviews;
       $("pendingReviewsCount").textContent = pendingTotal;
 
@@ -348,6 +200,7 @@ document.addEventListener("DOMContentLoaded", () => {
     adminKey = key;
 
     const loginButton = $("loginButton");
+
     loginButton.disabled = true;
     loginButton.textContent = "Connecting...";
 
@@ -357,10 +210,9 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       if (!Array.isArray(result.reviews)) {
-        throw new Error("Unexpected reviews API response.");
+        throw new Error("Unexpected Reviews API response.");
       }
 
-      adminKey = key;
       sessionStorage.setItem(KEY_NAME, key);
 
       setConnected(true);
@@ -401,6 +253,10 @@ document.addEventListener("DOMContentLoaded", () => {
     connectAdmin(key);
   });
 
+  /* -----------------------------
+     LOGOUT
+  ----------------------------- */
+
   function logout(showMessage = true) {
     adminKey = "";
     currentReviews = [];
@@ -408,6 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
     sessionStorage.removeItem(KEY_NAME);
 
     $("adminKey").value = "";
+
     $("reviewCount").textContent = "—";
     $("reviewSummary").textContent = "Connect admin access";
 
@@ -415,11 +272,20 @@ document.addEventListener("DOMContentLoaded", () => {
     $("statAverageRating").textContent = "—";
     $("statPendingReviews").textContent = "—";
     $("statApprovedReviews").textContent = "—";
-    $("pendingReviewsCount").textContent = "—";
+
+    $("pendingReviewsCount").textContent = "0";
 
     setConnected(false);
 
     $("reviewsList").replaceChildren();
+
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "Connect to load reviews.";
+
+    $("reviewsList").appendChild(empty);
+
+    setMessage($("reviewMessage"), "", "");
 
     if (showMessage) {
       showToast("You have logged out.");
@@ -448,9 +314,17 @@ document.addEventListener("DOMContentLoaded", () => {
     loadReviews(currentStatus);
   });
 
+  /* -----------------------------
+     REFRESH REVIEWS
+  ----------------------------- */
+
   $("refreshReviews").addEventListener("click", async () => {
+    if (!adminKey) return;
+
     await loadReviewStatistics();
     await loadReviews(currentStatus);
+
+    showToast("Review information refreshed.");
   });
 
   /* -----------------------------
@@ -460,20 +334,23 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadReviews(status) {
     if (!adminKey) return;
 
-    const list = $("reviewsList");
+    currentStatus = status;
 
+    const list = $("reviewsList");
     list.replaceChildren();
 
     const loading = document.createElement("p");
     loading.className = "empty-state";
     loading.textContent = "Loading customer reviews...";
+
     list.appendChild(loading);
 
     setMessage($("reviewMessage"), "Loading...", "");
 
     try {
       const result = await apiRequest(
-        "/api/admin/reviews?status=" + encodeURIComponent(status)
+        "/api/admin/reviews?status=" +
+        encodeURIComponent(status)
       );
 
       if (!Array.isArray(result.reviews)) {
@@ -482,17 +359,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
       currentReviews = result.reviews;
 
-      $("reviewCount").textContent =
-        result.total ?? currentReviews.length;
-
-      $("reviewSummary").textContent =
-        "Showing " + status + " reviews";
-
       renderReviews(currentReviews);
 
       setMessage(
         $("reviewMessage"),
-        currentReviews.length + " " + status + " review(s) loaded.",
+        currentReviews.length + " " + status +
+        " review(s) loaded.",
         "success"
       );
 
@@ -548,6 +420,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const meta = document.createElement("div");
       meta.className = "review-meta";
+
       meta.textContent =
         "Product: " + (review.product_id || "Unknown") +
         " • " + (review.customer_email || "No email");
@@ -557,6 +430,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const badge = document.createElement("span");
       badge.className = "review-status " +
         String(review.status || "").toLowerCase();
+
       badge.textContent = review.status || "Unknown";
 
       top.append(customer, badge);
@@ -564,11 +438,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const stars = document.createElement("div");
       stars.className = "review-stars";
 
-      const rating = Number(review.rating) || 0;
+      const rating = Math.max(
+        0,
+        Math.min(5, Math.round(Number(review.rating) || 0))
+      );
 
       stars.textContent =
-        "★".repeat(Math.max(0, Math.min(5, rating))) +
-        "☆".repeat(5 - Math.max(0, Math.min(5, rating)));
+        "★".repeat(rating) +
+        "☆".repeat(5 - rating);
 
       const text = document.createElement("p");
       text.className = "review-text";
@@ -579,7 +456,8 @@ document.addEventListener("DOMContentLoaded", () => {
       date.className = "review-meta";
 
       date.textContent = review.created_at
-        ? "Submitted: " + new Date(review.created_at).toLocaleString()
+        ? "Submitted: " +
+          new Date(review.created_at).toLocaleString()
         : "Submission date unavailable";
 
       card.append(top, stars, text, date);
@@ -613,7 +491,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* -----------------------------
-     APPROVE / REJECT
+     APPROVE / REJECT REVIEWS
   ----------------------------- */
 
   async function updateReview(id, status, button, otherButton) {
@@ -649,7 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* -----------------------------
-     REVIEW CSV EXPORT
+     EXPORT CUSTOMER REVIEWS
   ----------------------------- */
 
   $("exportReviews").addEventListener("click", () => {
@@ -715,8 +593,6 @@ document.addEventListener("DOMContentLoaded", () => {
      INITIALIZE
   ----------------------------- */
 
-  updateSummary();
-  renderTransactions(transactions);
   setConnected(false);
 
   if (adminKey) {
