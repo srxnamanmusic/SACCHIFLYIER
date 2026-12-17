@@ -1,295 +1,675 @@
 
+"use strict";
+
 /* =====================================
-   SACCHI PAY — ADMIN DASHBOARD
-   DEMO MODE ONLY
-   No real payments are processed.
+   SACCHI FLYIER ADMIN
+   Payment demo + Customer review manager
    ===================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
 
-    // DEMO TRANSACTION DATA
-    // These are fictional sample transactions.
+  const API_BASE =
+    "https://sacchi-flyier-reviews-tr3t.onrender.com";
 
-    const transactions = [
+  const KEY_NAME = "sf_admin_session_key";
+
+  const $ = id => document.getElementById(id);
+
+  const transactions = [
+    {
+      id: "SP-DEMO-1001",
+      customer: "Alex Morgan",
+      amount: 49.99,
+      currency: "USD",
+      status: "Success",
+      date: "2026-11-10"
+    },
+    {
+      id: "SP-DEMO-1002",
+      customer: "Jordan Lee",
+      amount: 29.50,
+      currency: "USD",
+      status: "Pending",
+      date: "2026-11-10"
+    },
+    {
+      id: "SP-DEMO-1003",
+      customer: "Taylor Smith",
+      amount: 75.00,
+      currency: "USD",
+      status: "Success",
+      date: "2026-11-09"
+    },
+    {
+      id: "SP-DEMO-1004",
+      customer: "Casey Brown",
+      amount: 19.99,
+      currency: "USD",
+      status: "Failed",
+      date: "2026-11-09"
+    },
+    {
+      id: "SP-DEMO-1005",
+      customer: "Riley Wilson",
+      amount: 89.00,
+      currency: "USD",
+      status: "Success",
+      date: "2026-11-08"
+    }
+  ];
+
+  let adminKey = sessionStorage.getItem(KEY_NAME) || "";
+  let currentStatus = "pending";
+  let currentReviews = [];
+
+  /* -----------------------------
+     GENERAL HELPERS
+  ----------------------------- */
+
+  function showToast(message) {
+    const toast = $("toast");
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    window.setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3000);
+  }
+
+  function setMessage(element, message, type) {
+    if (!element) return;
+
+    element.textContent = message;
+    element.className = type
+      ? "message " + type
+      : "message";
+  }
+
+  function formatMoney(amount, currency) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: currency
+    }).format(amount);
+  }
+
+  function csvCell(value) {
+    return '"' + String(value ?? "").replace(/"/g, '""') + '"';
+  }
+
+  function downloadCSV(filename, headings, rows) {
+    const content = [
+      headings,
+      ...rows
+    ].map(row => row.map(csvCell).join(",")).join("\r\n");
+
+    const blob = new Blob(
+      ["\uFEFF" + content],
+      { type: "text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+  }
+
+  /* -----------------------------
+     PAYMENT DEMO
+  ----------------------------- */
+
+  function updateSummary() {
+    const successful = transactions.filter(
+      item => item.status === "Success"
+    );
+
+    const pending = transactions.filter(
+      item => item.status === "Pending"
+    );
+
+    const total = successful.reduce(
+      (sum, item) => sum + item.amount,
+      0
+    );
+
+    $("totalProcessed").textContent =
+      formatMoney(total, "USD");
+
+    $("successfulCount").textContent = successful.length;
+    $("pendingCount").textContent = pending.length;
+  }
+
+  function renderTransactions(data) {
+    const tbody = $("transactionRows");
+    tbody.replaceChildren();
+
+    if (!data.length) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+
+      cell.colSpan = 5;
+      cell.textContent = "No matching demo transactions.";
+
+      row.appendChild(cell);
+      tbody.appendChild(row);
+    }
+
+    data.forEach(item => {
+      const row = document.createElement("tr");
+
+      const values = [
+        item.id,
+        item.customer,
+        item.date,
+        formatMoney(item.amount, item.currency)
+      ];
+
+      values.forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      const statusCell = document.createElement("td");
+      const badge = document.createElement("span");
+
+      badge.className = "status " + item.status.toLowerCase();
+      badge.textContent = item.status;
+
+      statusCell.appendChild(badge);
+      row.appendChild(statusCell);
+
+      tbody.appendChild(row);
+    });
+
+    $("resultCount").textContent =
+      "Showing " + data.length + " sample transaction(s).";
+  }
+
+  $("searchInput").addEventListener("input", event => {
+    const term = event.target.value.trim().toLowerCase();
+
+    const filtered = transactions.filter(item =>
+      item.id.toLowerCase().includes(term) ||
+      item.customer.toLowerCase().includes(term) ||
+      item.status.toLowerCase().includes(term)
+    );
+
+    renderTransactions(filtered);
+  });
+
+  $("exportButton").addEventListener("click", () => {
+    downloadCSV(
+      "sacchi-flyier-demo-transactions.csv",
+      ["Transaction ID", "Customer", "Amount", "Currency", "Status", "Date"],
+      transactions.map(item => [
+        item.id,
+        item.customer,
+        item.amount,
+        item.currency,
+        item.status,
+        item.date
+      ])
+    );
+
+    showToast("Demo transaction report exported.");
+  });
+
+  $("linkButton").addEventListener("click", () => {
+    $("linkMessage").textContent =
+      "Demo only: no real payment link was created.";
+
+    showToast("Demo mode: no payment link created.");
+  });
+
+  /* -----------------------------
+     REVIEWS API
+  ----------------------------- */
+
+  async function apiRequest(path, options = {}) {
+    const response = await fetch(API_BASE + path, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + adminKey,
+        ...(options.headers || {})
+      }
+    });
+
+    let result;
+
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error("The Reviews API returned an invalid response.");
+    }
+
+    if (!response.ok || result.success === false) {
+      if (response.status === 401 || response.status === 403) {
+        logout(false);
+      }
+
+      throw new Error(
+        result.message || "Reviews API request failed."
+      );
+    }
+
+    return result;
+  }
+
+  function setConnected(connected) {
+    $("connectionStatus").textContent = connected
+      ? "Reviews: Connected"
+      : "Reviews: Not connected";
+
+    $("apiSetting").textContent = connected
+      ? "Connected"
+      : "Disconnected";
+
+    $("loginPanel").hidden = connected;
+    $("reviewManager").hidden = !connected;
+    $("logoutButton").hidden = !connected;
+  }
+
+  async function connectAdmin(key) {
+    adminKey = key;
+
+    const loginButton = $("loginButton");
+    loginButton.disabled = true;
+    loginButton.textContent = "Connecting...";
+
+    try {
+      // Test credentials by requesting pending reviews.
+      const result = await apiRequest(
+        "/api/admin/reviews?status=pending"
+      );
+
+      if (!Array.isArray(result.reviews)) {
+        throw new Error("Unexpected reviews API response.");
+      }
+
+      adminKey = key;
+      sessionStorage.setItem(KEY_NAME, key);
+
+      setConnected(true);
+
+      $("loginMessage").textContent = "";
+      $("reviewCount").textContent =
+        result.total ?? result.reviews.length;
+
+      showToast("Administrator connected.");
+
+      await loadReviews("pending");
+
+    } catch (error) {
+      adminKey = "";
+      sessionStorage.removeItem(KEY_NAME);
+
+      setConnected(false);
+
+      $("loginMessage").textContent = error.message;
+      $("loginMessage").className = "helper-text";
+
+    } finally {
+      loginButton.disabled = false;
+      loginButton.textContent = "Connect securely";
+    }
+  }
+
+  $("loginForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const key = $("adminKey").value.trim();
+
+    if (!key) {
+      $("loginMessage").textContent =
+        "Please enter your administrator API key.";
+      return;
+    }
+
+    connectAdmin(key);
+  });
+
+  function logout(showMessage = true) {
+    adminKey = "";
+    currentReviews = [];
+
+    sessionStorage.removeItem(KEY_NAME);
+
+    $("adminKey").value = "";
+    $("reviewCount").textContent = "—";
+    $("reviewSummary").textContent = "Connect admin access";
+
+    setConnected(false);
+
+    $("reviewsList").replaceChildren();
+
+    if (showMessage) {
+      showToast("You have logged out.");
+    }
+  }
+
+  $("logoutButton").addEventListener("click", () => {
+    logout(true);
+  });
+
+  /* -----------------------------
+     REVIEW FILTERS
+  ----------------------------- */
+
+  $("reviewFilters").addEventListener("click", event => {
+    const button = event.target.closest("[data-status]");
+
+    if (!button) return;
+
+    currentStatus = button.dataset.status;
+
+    document.querySelectorAll(".filter-btn").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
+
+    loadReviews(currentStatus);
+  });
+
+  $("refreshReviews").addEventListener("click", () => {
+    loadReviews(currentStatus);
+  });
+
+  /* -----------------------------
+     LOAD REVIEWS
+  ----------------------------- */
+
+  async function loadReviews(status) {
+    if (!adminKey) return;
+
+    const list = $("reviewsList");
+
+    list.innerHTML = "";
+    const loading = document.createElement("p");
+    loading.className = "empty-state";
+    loading.textContent = "Loading customer reviews...";
+    list.appendChild(loading);
+
+    setMessage($("reviewMessage"), "Loading...", "");
+
+    try {
+      const result = await apiRequest(
+        "/api/admin/reviews?status=" + encodeURIComponent(status)
+      );
+
+      if (!Array.isArray(result.reviews)) {
+        throw new Error("The API did not return a review list.");
+      }
+
+      currentReviews = result.reviews;
+
+      $("reviewCount").textContent =
+        result.total ?? currentReviews.length;
+
+      $("reviewSummary").textContent =
+        "Showing " + status + " reviews";
+
+      renderReviews(currentReviews);
+
+      setMessage(
+        $("reviewMessage"),
+        currentReviews.length + " " + status + " review(s) loaded.",
+        "success"
+      );
+
+      if (status === "pending") {
+        $("pendingReviewsCount").textContent =
+          result.total ?? currentReviews.length;
+      } else {
+        refreshPendingCount();
+      }
+
+    } catch (error) {
+      list.replaceChildren();
+
+      const message = document.createElement("p");
+      message.className = "empty-state";
+      message.textContent = error.message;
+
+      list.appendChild(message);
+
+      setMessage(
+        $("reviewMessage"),
+        error.message,
+        "error"
+      );
+    }
+  }
+
+  async function refreshPendingCount() {
+    if (!adminKey) return;
+
+    try {
+      const result = await apiRequest(
+        "/api/admin/reviews?status=pending"
+      );
+
+      $("pendingReviewsCount").textContent =
+        result.total ?? result.reviews.length;
+
+    } catch (error) {
+      console.error("Pending count error:", error.message);
+    }
+  }
+
+  /* -----------------------------
+     DISPLAY REVIEWS
+  ----------------------------- */
+
+  function renderReviews(reviews) {
+    const list = $("reviewsList");
+    list.replaceChildren();
+
+    if (!reviews.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-state";
+      empty.textContent =
+        "No " + currentStatus + " customer reviews found.";
+
+      list.appendChild(empty);
+      return;
+    }
+
+    reviews.forEach(review => {
+      const card = document.createElement("article");
+      card.className = "review-item";
+
+      const top = document.createElement("div");
+      top.className = "review-top";
+
+      const customer = document.createElement("div");
+
+      const name = document.createElement("div");
+      name.className = "review-name";
+      name.textContent = review.customer_name || "Customer";
+
+      const meta = document.createElement("div");
+      meta.className = "review-meta";
+      meta.textContent =
+        "Product: " + (review.product_id || "Unknown") +
+        " • " + (review.customer_email || "No email");
+
+      customer.append(name, meta);
+
+      const badge = document.createElement("span");
+      badge.className = "review-status " +
+        String(review.status || "").toLowerCase();
+      badge.textContent = review.status || "Unknown";
+
+      top.append(customer, badge);
+
+      const stars = document.createElement("div");
+      stars.className = "review-stars";
+
+      const rating = Number(review.rating) || 0;
+      stars.textContent =
+        "★".repeat(Math.max(0, Math.min(5, rating))) +
+        "☆".repeat(5 - Math.max(0, Math.min(5, rating)));
+
+      const text = document.createElement("p");
+      text.className = "review-text";
+      text.textContent =
+        review.review_text || "No review text available.";
+
+      const date = document.createElement("div");
+      date.className = "review-meta";
+
+      date.textContent = review.created_at
+        ? "Submitted: " + new Date(review.created_at).toLocaleString()
+        : "Submission date unavailable";
+
+      card.append(top, stars, text, date);
+
+      if (currentStatus === "pending") {
+        const actions = document.createElement("div");
+        actions.className = "review-actions";
+
+        const approve = document.createElement("button");
+        approve.className = "approve-btn";
+        approve.textContent = "✓ Approve";
+
+        approve.addEventListener("click", () => {
+          updateReview(review.id, "approved", approve, reject);
+        });
+
+        const reject = document.createElement("button");
+        reject.className = "reject-btn";
+        reject.textContent = "✕ Reject";
+
+        reject.addEventListener("click", () => {
+          updateReview(review.id, "rejected", reject, approve);
+        });
+
+        actions.append(approve, reject);
+        card.appendChild(actions);
+      }
+
+      list.appendChild(card);
+    });
+  }
+
+  /* -----------------------------
+     APPROVE / REJECT
+  ----------------------------- */
+
+  async function updateReview(id, status, button, otherButton) {
+    if (!adminKey || !id) return;
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    otherButton.disabled = true;
+    button.textContent = "Updating...";
+
+    try {
+      await apiRequest(
+        "/api/admin/reviews/" + encodeURIComponent(id),
         {
-            id: "SP-DEMO-1001",
-            customer: "Alex Morgan",
-            amount: 49.99,
-            currency: "USD",
-            status: "Success",
-            date: "2026-11-10"
-        },
-        {
-            id: "SP-DEMO-1002",
-            customer: "Jordan Lee",
-            amount: 29.50,
-            currency: "USD",
-            status: "Pending",
-            date: "2026-11-10"
-        },
-        {
-            id: "SP-DEMO-1003",
-            customer: "Taylor Smith",
-            amount: 75.00,
-            currency: "USD",
-            status: "Success",
-            date: "2026-11-09"
-        },
-        {
-            id: "SP-DEMO-1004",
-            customer: "Casey Brown",
-            amount: 19.99,
-            currency: "USD",
-            status: "Failed",
-            date: "2026-11-09"
-        },
-        {
-            id: "SP-DEMO-1005",
-            customer: "Riley Wilson",
-            amount: 89.00,
-            currency: "USD",
-            status: "Success",
-            date: "2026-11-08"
+          method: "PATCH",
+          body: JSON.stringify({ status: status })
         }
-    ];
+      );
 
-    // ELEMENTS
+      showToast("Review " + status + " successfully.");
 
-    const sidebar = document.getElementById("sidebar");
-    const menuButton = document.getElementById("menuButton");
+      await loadReviews(currentStatus);
 
-    const totalProcessed = document.getElementById("totalProcessed");
-    const successfulCount = document.getElementById("successfulCount");
-    const pendingCount = document.getElementById("pendingCount");
-    const refundTotal = document.getElementById("refundTotal");
+    } catch (error) {
+      button.disabled = false;
+      otherButton.disabled = false;
+      button.textContent = originalText;
 
-    const searchInput = document.getElementById("searchInput");
-    const transactionRows = document.getElementById("transactionRows");
-    const resultCount = document.getElementById("resultCount");
+      showToast(error.message);
+    }
+  }
 
-    const exportButton = document.getElementById("exportButton");
-    const linkButton = document.getElementById("linkButton");
-    const linkMessage = document.getElementById("linkMessage");
+  /* -----------------------------
+     REVIEW CSV EXPORT
+  ----------------------------- */
 
-    const toast = document.getElementById("toast");
-
-    // FORMAT CURRENCY
-
-    function formatMoney(amount, currency) {
-        return new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: currency
-        }).format(amount);
+  $("exportReviews").addEventListener("click", () => {
+    if (!adminKey || !currentReviews.length) {
+      showToast("No reviews available to export.");
+      return;
     }
 
-    // SHOW DEMO NOTIFICATION
+    downloadCSV(
+      "sacchi-flyier-" + currentStatus + "-reviews.csv",
+      [
+        "Review ID",
+        "Product ID",
+        "Customer Name",
+        "Customer Email",
+        "Rating",
+        "Review",
+        "Status",
+        "Created At"
+      ],
+      currentReviews.map(review => [
+        review.id,
+        review.product_id,
+        review.customer_name,
+        review.customer_email,
+        review.rating,
+        review.review_text,
+        review.status,
+        review.created_at
+      ])
+    );
 
-    function showToast(message) {
-        if (!toast) return;
+    showToast("Review report exported.");
+  });
 
-        toast.textContent = message;
-        toast.classList.add("show");
+  /* -----------------------------
+     MOBILE NAVIGATION
+  ----------------------------- */
 
-        window.setTimeout(() => {
-            toast.classList.remove("show");
-        }, 3000);
-    }
+  const sidebar = $("sidebar");
 
-    // DASHBOARD SUMMARY
+  $("menuButton").addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+  });
 
-    function updateSummary() {
-        const successful = transactions.filter(
-            item => item.status === "Success"
-        );
+  sidebar.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      sidebar.classList.remove("open");
+    });
+  });
 
-        const pending = transactions.filter(
-            item => item.status === "Pending"
-        );
+  document.querySelectorAll(".nav-link").forEach(link => {
+    link.addEventListener("click", () => {
+      document.querySelectorAll(".nav-link").forEach(item => {
+        item.classList.remove("active");
+      });
 
-        const total = successful.reduce(
-            (sum, item) => sum + item.amount,
-            0
-        );
+      link.classList.add("active");
+    });
+  });
 
-        if (totalProcessed) {
-            totalProcessed.textContent = formatMoney(total, "USD");
-        }
+  /* -----------------------------
+     INITIALIZE
+  ----------------------------- */
 
-        if (successfulCount) {
-            successfulCount.textContent = successful.length;
-        }
+  updateSummary();
+  renderTransactions(transactions);
+  setConnected(false);
 
-        if (pendingCount) {
-            pendingCount.textContent = pending.length;
-        }
-
-        // No real refunds exist in this demo.
-        if (refundTotal) {
-            refundTotal.textContent = formatMoney(0, "USD");
-        }
-    }
-
-    // DISPLAY TRANSACTIONS
-
-    function renderTransactions(data) {
-        if (!transactionRows) return;
-
-        transactionRows.innerHTML = "";
-
-        if (data.length === 0) {
-            transactionRows.innerHTML = `
-                <tr>
-                    <td colspan="5">No matching demo transactions found.</td>
-                </tr>
-            `;
-        }
-
-        data.forEach(item => {
-            const row = document.createElement("tr");
-
-            const statusClass = item.status.toLowerCase();
-
-            const values = [
-                item.id,
-                item.customer,
-                formatMoney(item.amount, item.currency),
-                item.date
-            ];
-
-            values.forEach(value => {
-                const cell = document.createElement("td");
-                cell.textContent = value;
-                row.appendChild(cell);
-            });
-
-            const statusCell = document.createElement("td");
-            const statusBadge = document.createElement("span");
-
-            statusBadge.className = `status ${statusClass}`;
-            statusBadge.textContent = item.status;
-
-            statusCell.appendChild(statusBadge);
-            row.appendChild(statusCell);
-
-            transactionRows.appendChild(row);
-        });
-
-        if (resultCount) {
-            resultCount.textContent =
-                `${data.length} demo transaction(s)`;
-        }
-    }
-
-    // SEARCH TRANSACTIONS
-
-    if (searchInput) {
-        searchInput.addEventListener("input", () => {
-            const searchTerm = searchInput.value
-                .trim()
-                .toLowerCase();
-
-            const filtered = transactions.filter(item => {
-                return (
-                    item.id.toLowerCase().includes(searchTerm) ||
-                    item.customer.toLowerCase().includes(searchTerm) ||
-                    item.status.toLowerCase().includes(searchTerm)
-                );
-            });
-
-            renderTransactions(filtered);
-        });
-    }
-
-    // EXPORT DEMO TRANSACTIONS AS CSV
-
-    if (exportButton) {
-        exportButton.addEventListener("click", () => {
-
-            const headings = [
-                "Transaction ID",
-                "Customer",
-                "Amount",
-                "Currency",
-                "Status",
-                "Date"
-            ];
-
-            const rows = transactions.map(item => [
-                item.id,
-                item.customer,
-                item.amount,
-                item.currency,
-                item.status,
-                item.date
-            ]);
-
-            const csvContent = [
-                headings,
-                ...rows
-            ].map(row =>
-                row.map(value =>
-                    `"${String(value).replace(/"/g, '""')}"`
-                ).join(",")
-            ).join("\n");
-
-            const blob = new Blob(
-                [csvContent],
-                { type: "text/csv;charset=utf-8;" }
-            );
-
-            const url = URL.createObjectURL(blob);
-            const downloadLink = document.createElement("a");
-
-            downloadLink.href = url;
-            downloadLink.download = "sacchi-pay-demo-transactions.csv";
-
-            document.body.appendChild(downloadLink);
-            downloadLink.click();
-            downloadLink.remove();
-
-            URL.revokeObjectURL(url);
-
-            showToast("Demo transaction report exported.");
-        });
-    }
-
-    // DEMO PAYMENT LINK BUTTON
-
-    if (linkButton) {
-        linkButton.addEventListener("click", () => {
-
-            const message =
-                "Demo only: Sacchi Pay is not connected to a payment provider. No real payment link was created.";
-
-            if (linkMessage) {
-                linkMessage.textContent = message;
-            }
-
-            showToast("Demo mode: no payment link created.");
-        });
-    }
-
-    // MOBILE SIDEBAR
-
-    if (menuButton && sidebar) {
-        menuButton.addEventListener("click", () => {
-            sidebar.classList.toggle("open");
-        });
-    }
-
-    // CLOSE MOBILE SIDEBAR WHEN A LINK IS CLICKED
-
-    if (sidebar) {
-        sidebar.querySelectorAll("a").forEach(link => {
-            link.addEventListener("click", () => {
-                sidebar.classList.remove("open");
-            });
-        });
-    }
-
-    // INITIALIZE DASHBOARD
-
-    updateSummary();
-    renderTransactions(transactions);
+  // Restore access only for the current browser tab session.
+  if (adminKey) {
+    connectAdmin(adminKey);
+  }
 
 });
