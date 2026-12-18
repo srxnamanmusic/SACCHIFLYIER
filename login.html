@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="Log in to your Sacchi Flyier customer account.">
+
+  <title>Customer Login | Sacchi Flyier</title>
+
+  <link rel="stylesheet" href="auth.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth.js" defer></script>
+</head>
+
+<body>
+  <main class="auth-container">
+
+    <a class="auth-brand" href="index.html">SACCHI FLYIER</a>
+    <p class="auth-tagline">FLY BEYOND LIMITS</p>
+
+    <section class="auth-card">
+
+      <h1>Welcome Back</h1>
+
+      <p class="auth-subtitle">
+        Log in to access your Sacchi Flyier account.
+      </p>
+
+      <form id="loginForm">
+
+        <label for="email">Email Address</label>
+
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Enter your email address"
+          autocomplete="email"
+          required
+        >
+
+        <label for="password">Password</label>
+
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        >
+
+        <button type="submit" id="loginButton">
+          Log In
+        </button>
+
+        <p
+          id="authMessage"
+          class="auth-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+      </form>
+
+      <p class="auth-switch">
+        Don't have an account?
+        <a href="signup.html">Create Account</a>
+      </p>
+
+      <p class="auth-switch">
+        <a href="forgot-password.html">Forgot your password?</a>
+      </p>
+
+    </section>
+
+    <a class="back-link" href="index.html">
+      ← Back to Shopping
+    </a>
+
+  </main>
+</body>
+</html>
