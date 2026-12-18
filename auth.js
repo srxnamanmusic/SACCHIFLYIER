@@ -14,19 +14,19 @@
 const SUPABASE_URL = "https://bpkrlruhgcrxdphidixc.supabase.co";
 
 // Paste your own Publishable key between the quotes.
-const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Jjh-w4MRIqIk8Y6_NcJXjw_q6Z0cngG";
 
 if (
   !window.supabase ||
   !SUPABASE_URL ||
-  SUPABASE_PUBLISHABLE_KEY === "PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE"
+  SUPABASE_PUBLISHABLE_KEY === "sb_publishable_Jjh-w4MRIqIk8Y6_NcJXjw_q6Z0cngG"
 ) {
   console.error("Sacchi Flyier: Supabase configuration is incomplete.");
 }
 
 const authClient =
   window.supabase &&
-  SUPABASE_PUBLISHABLE_KEY !== "PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE"
+  SUPABASE_PUBLISHABLE_KEY !== "bpkrlruhgcrxdphidixc"
     ? window.supabase.createClient(
         SUPABASE_URL,
         SUPABASE_PUBLISHABLE_KEY
